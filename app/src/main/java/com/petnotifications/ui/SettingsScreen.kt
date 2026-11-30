@@ -183,6 +183,7 @@ import com.petnotifications.TapAction
 import com.petnotifications.alerts.AlertScheduler
 import com.petnotifications.alerts.CalendarAlarms
 import com.petnotifications.alerts.toAlert
+import com.petnotifications.calendar.CalendarSave
 import com.petnotifications.calendar.CalendarSource
 import com.petnotifications.calendar.DeviceCalendar
 import com.petnotifications.data.AppDatabase
@@ -240,6 +241,9 @@ fun SettingsScreen(
     var calEnabled by remember { mutableStateOf(prefs.calendarEnabled) }
     var calLead by remember { mutableIntStateOf(prefs.calendarLeadMinutes) }
     var calIds by remember { mutableStateOf(prefs.calendarIds) }
+    var calSave by remember { mutableStateOf(prefs.calendarSaveEnabled) }
+    var calSaveId by remember { mutableStateOf(prefs.calendarSaveId) }
+    var saveCalendars by remember { mutableStateOf(emptyList<DeviceCalendar>()) }
     var muted by remember { mutableStateOf(prefs.muted) }
     /** Mascota a la que se le está poniendo nombre (null = no se muestra el cuadro). */
     var naming by remember { mutableStateOf<PetType?>(null) }
@@ -277,13 +281,17 @@ fun SettingsScreen(
     fun deleteNow(r: Reminder) {
         AlertScheduler.cancel(ctx, r.id)
         scope.launch {
-            withContext(Dispatchers.IO) { dao.delete(r.id) }
+            withContext(Dispatchers.IO) {
+                dao.delete(r.id)
+                CalendarSave.delete(ctx, r.id)
+            }
             if (Repeat.from(r.repeat) != Repeat.NONE) return@launch
             val result = snackbar.showSnackbar(deletedText, actionLabel = undoText, duration = SnackbarDuration.Long)
             if (result == SnackbarResult.ActionPerformed) {
                 withContext(Dispatchers.IO) {
                     dao.insert(r)
                     if (!r.fired) AlertScheduler.schedule(ctx, r)
+                    CalendarSave.save(ctx, r)
                 }
             }
         }
@@ -305,6 +313,8 @@ fun SettingsScreen(
 
     suspend fun reloadCalendars() {
         calendars = withContext(Dispatchers.IO) { CalendarSource.calendars(ctx) }
+        saveCalendars = withContext(Dispatchers.IO) { CalendarSave.writableCalendars(ctx) }
+        if (saveCalendars.none { it.id == calSaveId }) calSaveId = saveCalendars.firstOrNull()?.id ?: 0L
     }
 
     /** Eventos de las semanas que se pueden recorrer en Avisos (solo si el calendario está activo). */
@@ -350,6 +360,21 @@ fun SettingsScreen(
             CalendarAlarms.syncAsync(ctx)
             scope.launch { reloadCalendars() }
         }
+    }
+
+    /** Activa "Guardar mis recordatorios en Google Calendar" y guarda los que todavía tienen que sonar. */
+    fun startCalendarSave() {
+        calSave = true
+        prefs.calendarSaveEnabled = true
+        scope.launch {
+            reloadCalendars()
+            if (prefs.calendarSaveId == 0L) prefs.calendarSaveId = calSaveId
+            withContext(Dispatchers.IO) { CalendarSave.saveAllPending(ctx) }
+        }
+    }
+    val calendarWritePermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
+        hasCalendar = CalendarSource.hasPermission(ctx)
+        if (result.values.all { it } && CalendarSave.canWrite(ctx)) startCalendarSave()
     }
 
     fun askOverlay() {
@@ -1140,6 +1165,7 @@ fun SettingsScreen(
                     val moved2 = r.copy(timeMillis = target, fired = false)
                     dao.update(moved2)
                     AlertScheduler.schedule(ctx, moved2)
+                    CalendarSave.save(ctx, moved2)
                 } else {
                     val minutes = ((target - System.currentTimeMillis() + 59_999) / 60_000).toInt().coerceAtLeast(1)
                     AlertScheduler.snooze(ctx, alert.copy(key = item.key), minutes)
@@ -1961,6 +1987,49 @@ fun SettingsScreen(
             }
             Text(stringResource(R.string.cal_help), style = MaterialTheme.typography.bodySmall, color = c.inkMuted)
         }
+        PetCard {
+            ProLock(isPro, onLocked = { showPro = true }) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.cal_save_toggle), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                    Switch(checked = calSave && CalendarSave.canWrite(ctx), onCheckedChange = { on ->
+                        when {
+                            !on -> {
+                                calSave = false
+                                prefs.calendarSaveEnabled = false
+                            }
+                            CalendarSave.canWrite(ctx) -> startCalendarSave()
+                            else -> calendarWritePermission.launch(
+                                arrayOf(Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR),
+                            )
+                        }
+                    })
+                }
+            }
+            Text(stringResource(R.string.cal_save_help), style = MaterialTheme.typography.bodySmall, color = c.inkMuted)
+            if (calSave && isPro && CalendarSave.canWrite(ctx)) {
+                if (saveCalendars.isEmpty()) {
+                    Text(stringResource(R.string.cal_save_none), style = MaterialTheme.typography.bodySmall, color = c.ink, modifier = Modifier.padding(top = 8.dp))
+                } else if (saveCalendars.size > 1) {
+                    Text(stringResource(R.string.cal_save_where), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 10.dp))
+                    saveCalendars.forEach { cal ->
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.fillMaxWidth().clickable {
+                                calSaveId = cal.id
+                                prefs.calendarSaveId = cal.id
+                            },
+                        ) {
+                            RadioButton(selected = cal.id == calSaveId, onClick = null, modifier = Modifier.padding(8.dp))
+                            Box(Modifier.size(10.dp).background(Color(cal.color), CircleShape))
+                            Column(Modifier.padding(start = 10.dp)) {
+                                Text(cal.name, style = MaterialTheme.typography.bodyMedium)
+                                Text(cal.account, style = MaterialTheme.typography.bodySmall, color = c.inkMuted)
+                            }
+                        }
+                    }
+                }
+            }
+        }
         if (calEnabled && hasCalendar && isPro) {
             PetCard {
                 Text(stringResource(R.string.cal_lead), style = MaterialTheme.typography.labelLarge)
@@ -2385,6 +2454,7 @@ fun SettingsScreen(
                     withContext(Dispatchers.IO) {
                         val saved = if (r.id == 0L) r.copy(id = dao.insert(r)) else r.also { dao.update(it) }
                         AlertScheduler.schedule(ctx, saved)
+                        CalendarSave.save(ctx, saved)
                     }
                 }
             },

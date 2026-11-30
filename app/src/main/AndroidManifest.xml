@@ -15,6 +15,8 @@
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <!-- Eventos del calendario del teléfono (incluye Google Calendar / Gmail) -->
     <uses-permission android:name="android.permission.READ_CALENDAR" />
+    <!-- Solo si el usuario activa "Guardar mis recordatorios en Google Calendar" (Pro). -->
+    <uses-permission android:name="android.permission.WRITE_CALENDAR" />
     <!-- La librería de compras de Google Play (Billing) trae, por su componente de reportes
          (com.google.android.datatransport), permisos de red que la app no usa: la compra la hace la
          app Play Store. Se quitan para cumplir "tus datos no salen del celular" (tarea 11, opción A). -->

@@ -1167,6 +1167,22 @@ Abrí la app una vez con esta versión antes de empezar: ahí toma nota del arra
 | 86.11 | Con TalkBack, recorrer la lista. | Lee cada fila completa y el botón dice «Marcar … como listo». | |
 
 ---
+## 87. Guardar los recordatorios en Google Calendar (versión 1.0.79)
+
+| # | Prueba | Qué tiene que pasar | Resultado |
+|---|---|---|---|
+| 87.1 | Plan gratis: Ajustes › Calendario. | «Guardar mis recordatorios en Google Calendar» con PRO; tocarlo abre Pro. | |
+| 87.2 | Con Pro, activarlo. | Pide permiso de calendario si falta. Los recordatorios que todavía tienen que sonar aparecen en Google Calendar (también en la compu, después de sincronizar). | |
+| 87.3 | Con más de una cuenta o calendario. | Aparece «Guardar en» con la lista; el elegido es donde se guardan los nuevos. | |
+| 87.4 | Crear un recordatorio de una vez, uno diario y uno rápido (deslizando la mascota). | Los tres aparecen en el calendario; el diario, repetido todos los días. Duran 15 min. | |
+| 87.5 | Esperar a que suene uno guardado. | **Suena solo la mascota.** Si Google Calendar también avisa, anotarlo (la cuenta le puede poner avisos automáticos). | |
+| 87.6 | Con «Avisar eventos del calendario» encendido. | Los recordatorios guardados **no** aparecen dos veces en Avisos ni avisan dos veces. | |
+| 87.7 | Editar uno (hora o repetición). | El evento cambia; no se duplica. | |
+| 87.8 | En la línea del día, «Hoy, HH:00» o «Mañana» en uno de una vez. | El evento se mueve a la nueva hora. | |
+| 87.9 | Borrar uno (desde la app o desde la mascota). | Se borra también del calendario. Con «Deshacer», vuelve a aparecer. | |
+| 87.10 | Apagar la opción y crear uno nuevo. | El nuevo no va al calendario; los ya guardados quedan. | |
+
+---
 
 ## Si algo falla
 

@@ -15,6 +15,8 @@
     <string name="insist_help">Si no tocás Listo ni Aplazar (ni cerrás el aviso), la mascota vuelve a avisarte.</string>
     <string name="unlock_repeat_help">Si un aviso sonó con la pantalla apagada y no lo atendiste, la mascota lo repite cuando desbloqueás el celular.</string>
     <string name="cal_help">Usa los calendarios sincronizados en el teléfono. Si tu cuenta de Gmail está agregada en Ajustes › Cuentas con el calendario activado, sus eventos aparecen acá.</string>
+    <string name="cal_save_help">Los recordatorios que anotes también aparecen en tu calendario y en tus otros dispositivos. Te sigue avisando solo la mascota. Si borrás uno acá, también se borra del calendario.</string>
+    <string name="cal_save_none">No hay un calendario donde guardar. Agregá tu cuenta de Google en Ajustes › Cuentas del teléfono.</string>
     <string name="no_reminders">Todavía no hay recordatorios. Tocá “Recordatorio” para crear uno.</string>
     <string name="permission_exact">Alarmas exactas (avisos a horario)</string>
     <string name="boot_missed_body">Tu celular no me dejó arrancar. Permitile a MimuPet el «Inicio automático» (o iniciar en segundo plano). Si no, después de cada reinicio tampoco llegan los avisos hasta que abras la app.</string>

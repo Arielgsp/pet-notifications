@@ -17,6 +17,8 @@ T = {
     'insist_help': 'Si no tocas Listo ni Aplazar (ni cierras el aviso), la mascota vuelve a avisarte.',
     'unlock_repeat_help': 'Si un aviso sonó con la pantalla apagada y no lo atendiste, la mascota lo repite cuando desbloqueas el celular.',
     'cal_help': 'Usa los calendarios sincronizados en el teléfono. Si tu cuenta de Gmail está agregada en Ajustes › Cuentas con el calendario activado, sus eventos aparecen aquí.',
+    'cal_save_help': 'Los recordatorios que anotes también aparecen en tu calendario y en tus otros dispositivos. Te sigue avisando solo la mascota. Si borras uno aquí, también se borra del calendario.',
+    'cal_save_none': 'No hay un calendario donde guardar. Agrega tu cuenta de Google en Ajustes › Cuentas del teléfono.',
     'no_reminders': 'Todavía no hay recordatorios. Toca “Recordatorio” para crear uno.',
     'permission_exact': 'Alarmas exactas (avisos a tiempo)',
     'battery_steps_samsung': '1. Toca “Abrir ajustes de la app” › Batería › elige “Sin restricciones”.\n2. En Ajustes › Cuidado del dispositivo (o Mantenimiento) › Batería › Límites de uso en segundo plano: saca esta app de “Apps en suspensión” y “Apps en suspensión profunda”, y agrégala a “Apps que nunca se suspenden”.',

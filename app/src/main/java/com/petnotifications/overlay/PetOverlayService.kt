@@ -852,7 +852,9 @@ class PetOverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeL
         scope.launch {
             withContext(Dispatchers.IO) {
                 val r = com.petnotifications.data.Reminder(title = title, note = "", timeMillis = at, repeat = Repeat.NONE.name, fired = false)
-                AlertScheduler.schedule(this@PetOverlayService, r.copy(id = dao.insert(r)))
+                val saved = r.copy(id = dao.insert(r))
+                AlertScheduler.schedule(this@PetOverlayService, saved)
+                com.petnotifications.calendar.CalendarSave.save(this@PetOverlayService, saved)
             }
             val time = java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT).format(java.util.Date(at))
             toast(getString(R.string.quick_saved, time))
@@ -1804,7 +1806,10 @@ class PetOverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeL
             PetAlert.Source.LOCAL -> if (alert.repeating) toast(getString(R.string.toast_series_kept)) else {
                 val id = alert.reminderId ?: return
                 AlertScheduler.cancel(this, id)
-                scope.launch(Dispatchers.IO) { dao.delete(id) }
+                scope.launch(Dispatchers.IO) {
+                    dao.delete(id)
+                    com.petnotifications.calendar.CalendarSave.delete(this@PetOverlayService, id)
+                }
                 toast(getString(R.string.toast_deleted))
             }
             PetAlert.Source.CALENDAR -> toast(getString(R.string.toast_event_dismissed))

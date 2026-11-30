@@ -136,6 +136,10 @@
     <string name="cal_help">Usa los calendarios sincronizados en el teléfono. Si tu cuenta de Gmail está agregada en Ajustes › Cuentas con el calendario activado, sus eventos aparecen aquí.</string>
     <string name="cal_lead">Avisarme antes</string>
     <string name="cal_at_start">Al empezar</string>
+    <string name="cal_save_toggle">Guardar mis recordatorios en Google Calendar</string>
+    <string name="cal_save_help">Los recordatorios que anotes también aparecen en tu calendario y en tus otros dispositivos. Te sigue avisando solo la mascota. Si borras uno aquí, también se borra del calendario.</string>
+    <string name="cal_save_where">Guardar en</string>
+    <string name="cal_save_none">No hay un calendario donde guardar. Agrega tu cuenta de Google en Ajustes › Cuentas del teléfono.</string>
     <string name="calendars">Calendarios</string>
     <string name="no_calendars">No se encontraron calendarios en el teléfono.</string>
     <string name="my_reminders">Mis recordatorios</string>
@@ -224,7 +228,7 @@
     <string name="pro_row_insist">Insistir si no respondes</string>
     <string name="pro_row_insist_free">Cada 10 min, hasta 3 veces</string>
     <string name="pro_row_insist_pro">A tu gusto</string>
-    <string name="pro_row_calendar">Avisos de Google Calendar</string>
+    <string name="pro_row_calendar">Google Calendar: avisos de tus eventos y tus recordatorios guardados ahí</string>
     <string name="pro_row_voice">Onomatopeya en voz alta</string>
     <string name="pro_row_bedtime">Horario de No molestar</string>
     <string name="pro_row_caramel">Globo Caramelo (el rosa)</string>

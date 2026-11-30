@@ -179,6 +179,32 @@ class Prefs(context: Context) {
         get() = sp.getStringSet(KEY_CAL_IDS, emptySet())!!.mapNotNull { it.toLongOrNull() }.toSet()
         set(v) = sp.edit { putStringSet(KEY_CAL_IDS, v.map { it.toString() }.toSet()) }
 
+    /** Guardar los recordatorios de la app como eventos en un calendario del teléfono (Pro). */
+    var calendarSaveEnabled: Boolean
+        get() = isPro && sp.getBoolean(KEY_CAL_SAVE, false)
+        set(v) = sp.edit { putBoolean(KEY_CAL_SAVE, v) }
+
+    /** Calendario donde se guardan; 0 = el primero de Google. */
+    var calendarSaveId: Long
+        get() = sp.getLong(KEY_CAL_SAVE_ID, 0L)
+        set(v) = sp.edit { putLong(KEY_CAL_SAVE_ID, v) }
+
+    /** Recordatorio → evento que la app creó para él ("idRecordatorio:idEvento"). */
+    private val savedEvents: Map<Long, Long>
+        get() = sp.getStringSet(KEY_CAL_SAVED, emptySet())!!.mapNotNull { e ->
+            val (r, ev) = e.split(':').takeIf { it.size == 2 } ?: return@mapNotNull null
+            (r.toLongOrNull() ?: return@mapNotNull null) to (ev.toLongOrNull() ?: return@mapNotNull null)
+        }.toMap()
+
+    private fun putSavedEvents(m: Map<Long, Long>) = sp.edit { putStringSet(KEY_CAL_SAVED, m.map { "${it.key}:${it.value}" }.toSet()) }
+
+    fun savedEventFor(reminderId: Long): Long? = savedEvents[reminderId]
+    fun rememberSavedEvent(reminderId: Long, eventId: Long) = putSavedEvents(savedEvents + (reminderId to eventId))
+    fun forgetSavedEvent(reminderId: Long) = putSavedEvents(savedEvents - reminderId)
+
+    /** Eventos creados por la app: no se avisan como eventos del calendario (ya avisa el recordatorio). */
+    val ownCalendarEventIds: Set<Long> get() = savedEvents.values.toSet()
+
     /** Último instante hasta el que ya se revisó el calendario (evita avisos repetidos). */
     var lastCalendarCheck: Long
         get() = sp.getLong(KEY_CAL_LAST, 0L)
@@ -437,6 +463,9 @@ class Prefs(context: Context) {
         const val KEY_CAL_LEAD = "cal_lead"
         const val KEY_CAL_IDS = "cal_ids"
         const val KEY_CAL_LAST = "cal_last"
+        const val KEY_CAL_SAVE = "cal_save"
+        const val KEY_CAL_SAVE_ID = "cal_save_id"
+        const val KEY_CAL_SAVED = "cal_saved"
         const val KEY_SLEEP_IDLE = "sleep_idle"
         const val KEY_SLEEP_IDLE_HOURS = "sleep_idle_hours"
         const val KEY_BEDTIME = "bedtime"

@@ -64,6 +64,7 @@ object CalendarSource {
             ContentUris.appendId(it, beginMax + 1)
         }.build()
         val out = mutableListOf<PetAlert>()
+        val own = com.petnotifications.Prefs(ctx).ownCalendarEventIds
         val timeFmt = DateFormat.getTimeInstance(DateFormat.SHORT)
         ctx.contentResolver.query(
             uri,
@@ -84,6 +85,7 @@ object CalendarSource {
                 if (c.getInt(3) == 1) continue
                 if (calendarIds.isNotEmpty() && c.getLong(4) !in calendarIds) continue
                 val eventId = c.getLong(0)
+                if (eventId in own) continue
                 val location = c.getString(5).orEmpty()
                 val at = timeFmt.format(Date(begin))
                 val whenText = when {
@@ -116,19 +118,21 @@ object CalendarSource {
     ): Long? {
         if (!hasPermission(ctx)) return null
         val lead = leadMinutes * 60_000L
+        val own = com.petnotifications.Prefs(ctx).ownCalendarEventIds
         val uri = CalendarContract.Instances.CONTENT_URI.buildUpon().also {
             ContentUris.appendId(it, fromExclusive + lead)
             ContentUris.appendId(it, toInclusive + lead + 1)
         }.build()
         ctx.contentResolver.query(
             uri,
-            arrayOf(CalendarContract.Instances.BEGIN, CalendarContract.Instances.ALL_DAY, CalendarContract.Instances.CALENDAR_ID),
+            arrayOf(CalendarContract.Instances.BEGIN, CalendarContract.Instances.ALL_DAY, CalendarContract.Instances.CALENDAR_ID, CalendarContract.Instances.EVENT_ID),
             null, null, CalendarContract.Instances.BEGIN,
         )?.use { c ->
             while (c.moveToNext()) {
                 val alertAt = c.getLong(0) - lead
                 if (alertAt <= fromExclusive || c.getInt(1) == 1) continue
                 if (calendarIds.isNotEmpty() && c.getLong(2) !in calendarIds) continue
+                if (c.getLong(3) in own) continue
                 return alertAt
             }
         }

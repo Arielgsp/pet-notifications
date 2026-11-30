@@ -137,6 +137,10 @@
     <string name="cal_help">Uses the calendars synced on your phone. If your Gmail account is added in Settings › Accounts with calendar sync on, its events show up here.</string>
     <string name="cal_lead">Remind me before</string>
     <string name="cal_at_start">At start</string>
+    <string name="cal_save_toggle">Save my reminders to Google Calendar</string>
+    <string name="cal_save_help">Reminders you add also show up in your calendar and on your other devices. Only your pet keeps alerting you. If you delete one here, it’s deleted from your calendar too.</string>
+    <string name="cal_save_where">Save to</string>
+    <string name="cal_save_none">There’s no calendar to save to. Add your Google account in your phone’s Settings › Accounts.</string>
     <string name="calendars">Calendars</string>
     <string name="no_calendars">No calendars found on this phone.</string>
     <string name="my_reminders">My reminders</string>
@@ -225,7 +229,7 @@
     <string name="pro_row_insist">Insist if you do not answer</string>
     <string name="pro_row_insist_free">Every 10 min, up to 3 times</string>
     <string name="pro_row_insist_pro">Your way</string>
-    <string name="pro_row_calendar">Google Calendar alerts</string>
+    <string name="pro_row_calendar">Google Calendar: event alerts and your reminders saved there</string>
     <string name="pro_row_voice">Sound said out loud</string>
     <string name="pro_row_bedtime">Do not disturb hours</string>
     <string name="pro_row_caramel">Caramel bubble (the pink one)</string>
