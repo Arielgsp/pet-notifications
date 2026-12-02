@@ -1228,6 +1228,17 @@ Abrí la app una vez con esta versión antes de empezar: ahí toma nota del arra
 | 89.16 | Pantalla Pro. | Suma «Recordatorios por voz» y, en «Lo demás», los globos de lo que viene. | |
 
 ---
+## 90. Tirón o arrastre: se decide al soltar (versión 1.0.82)
+
+| # | Prueba | Qué tiene que pasar | Resultado |
+|---|---|---|---|
+| 90.1 | Tirón hacia abajo sobre la mascota: corto, suave, rápido y apoyando el dedo un instante antes. | Abre la cartita en todos los casos; la mascota acompaña al dedo y vuelve sola a su lugar. | |
+| 90.2 | Los otros tirones (← ↑ →). | Hacen su acción igual de fácil. | |
+| 90.3 | Arrastrarla despacio y rápido, frenando antes de soltar. | Sigue al dedo desde el principio, sin saltos, y queda donde se la suelta. | |
+| 90.4 | Arrastrarla rápido y soltarla en movimiento. | Más de un tercio de segundo: queda ahí. Menos: cuenta como tirón o vuelve a su lugar. Anotar si molesta. | |
+| 90.5 | Scroll en otra app empezando sobre la mascota. | Si es largo y rápido, vuelve a su lugar sin hacer nada; uno corto puede contar como tirón. | |
+
+---
 
 ## Si algo falla
 
