@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -29,10 +28,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CalendarMonth
-import androidx.compose.material.icons.outlined.NotificationsNone
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -90,7 +85,6 @@ private val Sage = Color(0xFF7FA88B) // sage
 private val Honey = Color(0xFFEBB854) // honey
 
 private val Cream = Color(0xFFF7E6CC) // cream (card-quiet)
-private val NoteCream = Color(0xFFFFF1DC) // fondo del aviso
 private val SageSoft = Color(0xFFE4F0E6) // sage-soft
 
 /**
@@ -423,109 +417,6 @@ fun SlipNote(phase: FxPhase.Peek, side: Int, actions: BubbleActions, modifier: M
                 fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.ExtraBold, color = Ink,
                 maxLines = if (greeting) 2 else 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 2.dp),
             )
-        }
-    }
-}
-
-// ---------------------------------------------------------------- próximos avisos
-
-/**
- * Panel "próximos avisos" (tirón a la izquierda): hasta 6 recordatorios y eventos de los próximos 7 días.
- * Mismo papel que la tarjeta del aviso (crema, borde suave, sombra, Nunito), mide lo que su contenido y
- * lleva una colita hacia la mascota. Tocarlo lo cierra.
- */
-@Composable
-fun UpcomingPanel(
-    phase: FxPhase.Upcoming,
-    side: Int,
-    anchorY: Float,
-    anchorX: Float,
-    below: Boolean,
-    actions: BubbleActions,
-    modifier: Modifier = Modifier,
-) {
-    val appear = remember(phase.id) { Animatable(0f) }
-    LaunchedEffect(phase.id) { appear.animateTo(1f, tween(280, easing = FastOutSlowInEasing)) }
-    val shape = RoundedCornerShape(18.dp)
-    val text = TextStyle(fontFamily = Nunito)
-    var panelWidth by remember { mutableIntStateOf(0) }
-    BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val room = constraints.maxWidth
-        val panelX = when {
-            side > 0 -> 0
-            side < 0 -> room - panelWidth
-            else -> (anchorX - panelWidth / 2f).roundToInt().coerceIn(0, (room - panelWidth).coerceAtLeast(0))
-        }
-        Column(
-            modifier
-                .offset { IntOffset(panelX, 0) }
-                .onSizeChanged { panelWidth = it.width }
-                .widthIn(min = NOTE_MIN_WIDTH)
-                .width(IntrinsicSize.Max)
-                .padding(12.dp)
-                .graphicsLayer {
-                    alpha = appear.value.coerceIn(0f, 1f)
-                    translationX = (appear.value - 1f) * side * 12.dp.toPx()
-                    if (side == 0) translationY = (1f - appear.value) * (if (below) -12.dp.toPx() else 12.dp.toPx())
-                }
-                // La colita, hacia la mascota (antes de la sombra, que recorta lo que sale de la forma).
-                .drawWithContent {
-                    drawContent()
-                    val half = 7.dp.toPx()
-                    val tail = Path()
-                    if (side != 0) {
-                        val base = if (side > 0) 1.dp.toPx() else size.width - 1.dp.toPx()
-                        val tip = base - side * 8.dp.toPx()
-                        val margin = 18.dp.toPx()
-                        val y = (anchorY - 12.dp.toPx()).coerceIn(margin, (size.height - margin).coerceAtLeast(margin))
-                        tail.moveTo(base, y - half); tail.lineTo(tip, y); tail.lineTo(base, y + half)
-                    } else {
-                        val margin = 22.dp.toPx()
-                        val x = (anchorX - panelX - 12.dp.toPx()).coerceIn(margin, (size.width - margin).coerceAtLeast(margin))
-                        val base = if (below) 1.dp.toPx() else size.height - 1.dp.toPx()
-                        val tip = if (below) base - 8.dp.toPx() else base + 8.dp.toPx()
-                        tail.moveTo(x - half, base); tail.lineTo(x, tip); tail.lineTo(x + half, base)
-                    }
-                    tail.close()
-                    drawPath(tail, NoteCream)
-                }
-                .shadow(5.dp, shape, ambientColor = Ink, spotColor = Ink)
-                .background(NoteCream, shape)
-                .border(1.5.dp, Line, shape)
-                .pointerInput(phase.id) {
-                    detectTapGestures(onTap = { actions.onTap() }, onLongPress = { actions.onLongPress() })
-                }
-                .padding(horizontal = 14.dp, vertical = 11.dp),
-        ) {
-            Text(
-                stringResource(R.string.upcoming_title), style = text,
-                fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = Ink,
-            )
-            if (phase.items.isEmpty()) {
-                Text(
-                    stringResource(R.string.upcoming_empty), style = text,
-                    fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = InkMuted, modifier = Modifier.padding(top = 3.dp),
-                )
-            }
-            phase.items.forEach { item ->
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 7.dp)) {
-                    Icon(
-                        if (item.calendar) Icons.Outlined.CalendarMonth else Icons.Outlined.NotificationsNone,
-                        contentDescription = null, tint = Cocoa, modifier = Modifier.size(17.dp),
-                    )
-                    Column(Modifier.padding(start = 8.dp)) {
-                        Text(
-                            item.title, style = text,
-                            fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Ink,
-                            maxLines = 1, overflow = TextOverflow.Ellipsis,
-                        )
-                        Text(
-                            com.petnotifications.ui.formatWhen(item.at), style = text,
-                            fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = InkMuted,
-                        )
-                    }
-                }
-            }
         }
     }
 }

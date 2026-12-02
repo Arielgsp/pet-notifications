@@ -46,6 +46,11 @@ import com.petnotifications.Bond
 import com.petnotifications.Outfit
 import com.petnotifications.calendar.CalendarSource
 import com.petnotifications.TapAction
+import com.petnotifications.UpcomingStyle
+import com.petnotifications.voice.Voice
+import com.petnotifications.voice.VoiceActivity
+import com.petnotifications.voice.VoiceNotice
+import com.petnotifications.voice.VoiceState
 import com.petnotifications.alerts.AlertNotifier
 import com.petnotifications.alerts.AlertReceiver
 import com.petnotifications.alerts.AlertScheduler
@@ -183,6 +188,7 @@ class PetOverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeL
                 // Sin interrumpir: no aparece; queda una carta sin interrumpir a sus pies.
                 if (intent.getBooleanExtra(EXTRA_QUIET, false)) addLetter(LetterKind.QUIET, alert) else enqueue(alert)
             }
+            ACTION_PREVIEW_UPCOMING -> if (running) showUpcoming(UpcomingStyle.from(intent.getStringExtra(EXTRA_STYLE)))
             ACTION_PLUS_ONE -> if (running) plusOne()
             ACTION_TRICK -> if (running) intent.getStringExtra(EXTRA_REWARD)
                 ?.let { name -> Bond.Reward.entries.firstOrNull { it.name == name } }
@@ -456,7 +462,7 @@ class PetOverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeL
         val side = when {
             sideMin != null && maxOf(roomLeft, roomRight) >= sideMin -> if (roomRight >= roomLeft) 1 else -1
             needed <= spaceAbove -> 0
-            maxOf(roomLeft, roomRight) >= dp(SIDE_MIN_DP) -> if (roomRight >= roomLeft) 1 else -1
+            maxOf(roomLeft, roomRight) >= dp(if (state.phase is FxPhase.Upcoming) UPCOMING_SIDE_MIN_DP else SIDE_MIN_DP) -> if (roomRight >= roomLeft) 1 else -1
             else -> 0
         }
         state.fxSide = side
@@ -750,6 +756,9 @@ class PetOverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeL
         quickIme.intValue = 0
         quickPetTop.intValue = at[1]
         quickClosing.value = false
+        quickVoice.finish(null, null)
+        quickVoice.result = null
+        val mic = Voice.available(this)
         val spot = PetSpot(at[0], at[1], petParams.width, petParams.height, state.pet.mouthX)
         val look = PetLook(state.pet, state.coat, state.outfit.without(com.petnotifications.Slot.TOY), petParams.alpha)
         val who = state.pet.subject(this)
@@ -765,6 +774,10 @@ class PetOverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeL
                     closing = quickClosing,
                     onShown = { if (quickView != null) hideRealPet(true) },
                     onResize = { quickInset = maxOf(quickInset, it) },
+                    voice = quickVoice.takeIf { mic },
+                    isPro = prefs.isPro,
+                    onMic = ::onQuickMic,
+                    onVoiceAction = ::onQuickVoiceAction,
                     onSave = { title, time -> saveQuickNote(title, time) },
                     onCancel = ::closeQuickNote,
                 )
@@ -801,6 +814,53 @@ class PetOverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeL
         }
     }
 
+    // ---------------------------------------------------------------- dictado (Pro)
+
+    private val quickVoice = VoiceState()
+
+    private fun onQuickMic() {
+        when {
+            quickVoice.active -> VoiceActivity.stop()
+            !prefs.isPro -> quickVoice.notice = VoiceNotice.PRO
+            Voice.hasMic(this) -> startQuickVoice()
+            else -> quickVoice.notice = if (prefs.micDenied) VoiceNotice.MIC_DENIED else VoiceNotice.ASK_MIC
+        }
+    }
+
+    private fun onQuickVoiceAction(notice: VoiceNotice) {
+        when (notice) {
+            VoiceNotice.PRO -> {
+                closeQuickNote()
+                openPro()
+            }
+            VoiceNotice.ASK_MIC -> startQuickVoice()
+            VoiceNotice.MIC_DENIED -> {
+                closeQuickNote()
+                Voice.openAppSettings(this)
+            }
+            else -> Unit
+        }
+    }
+
+    private fun startQuickVoice() {
+        VoiceActivity.start(
+            this,
+            VoiceActivity.Host(quickVoice) { asking ->
+                // La cartita no puede tapar el cartel del permiso.
+                quickView?.visibility = if (asking) View.INVISIBLE else View.VISIBLE
+                if (!asking) prefs.micDenied = !Voice.hasMic(this)
+            },
+        )
+        scope.launch {
+            delay(VOICE_START_MS)
+            // La pantalla que escucha no llegó a abrirse (o el celular no la deja).
+            if (quickVoice.phase == VoiceState.Phase.STARTING && quickView?.visibility == View.VISIBLE) {
+                VoiceActivity.cancel()
+                quickVoice.finish(null, VoiceNotice.UNAVAILABLE)
+            }
+        }
+    }
+
     /** Esconde (o vuelve a mostrar) la mascota de verdad, con sus cartas y efectos, sin sacar sus ventanas. */
     private fun hideRealPet(hide: Boolean) {
         val alpha = if (hide) 0f else 1f
@@ -818,6 +878,7 @@ class PetOverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeL
         val open = quickView ?: return
         if (quickClosing.value) return
         quickClosing.value = true
+        VoiceActivity.cancel()
         quickPetTop.intValue = quickTop0
         quickJob?.cancel()
         runCatching {
@@ -864,15 +925,18 @@ class PetOverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeL
     private var upcomingJob: Job? = null
 
     /** Muestra el panel de próximos avisos (si no hay un aviso en el globo). Se cierra solo a los 12 s. */
-    private fun showUpcoming() {
+    private fun showUpcoming(preview: UpcomingStyle? = null) {
         if (current != null || hiddenNow) return
         upcomingJob?.cancel()
         upcomingJob = scope.launch {
-            val items = withContext(Dispatchers.IO) { upcomingItems() }
+            var items = withContext(Dispatchers.IO) { upcomingItems() }
             if (current != null) return@launch
-            state.phase = FxPhase.Upcoming(items, SystemClock.uptimeMillis())
+            if (preview != null && items.isEmpty()) {
+                items = sampleUpcoming(listOf(R.string.upcoming_sample_1, R.string.upcoming_sample_2, R.string.upcoming_sample_3).map(::getString))
+            }
+            state.phase = FxPhase.Upcoming(items, SystemClock.uptimeMillis(), preview ?: prefs.upcomingStyle, preview != null)
             layoutFx()
-            delay(UPCOMING_MS)
+            delay(if (preview != null) UPCOMING_PREVIEW_MS else UPCOMING_MS)
             closeUpcoming()
         }
     }
@@ -883,7 +947,7 @@ class PetOverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeL
         layoutFx()
     }
 
-    /** Recordatorios y eventos de los próximos 7 días, los 6 primeros. */
+    /** Recordatorios y eventos de los próximos 7 días, los 3 primeros. */
     private suspend fun upcomingItems(limit: Int = UPCOMING_MAX): List<UpcomingItem> {
         val now = System.currentTimeMillis()
         val until = now + 7 * Prefs.DAY_MS
@@ -1781,7 +1845,11 @@ class PetOverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeL
 
     private fun onBubbleTap() {
         val phase = state.phase
-        if (phase is FxPhase.Upcoming) return closeUpcoming()
+        if (phase is FxPhase.Upcoming) {
+            upcomingJob?.cancel()
+            closeUpcoming()
+            return if (phase.preview) openPro() else openApp(null)
+        }
         if (phase is FxPhase.Call) return openCard(phase.alert)
         if (phase is FxPhase.Peek) {
             // El saludo de buenos días no tiene aviso: tocarlo abre la app.
@@ -1823,6 +1891,16 @@ class PetOverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeL
             if (runCatching { startActivity(intent) }.isSuccess) return
         }
         openApp(alert.reminderId, showMissed = com.petnotifications.alerts.MissedSummary.isSummary(alert))
+    }
+
+    private fun openPro() {
+        runCatching {
+            startActivity(
+                Intent(this, MainActivity::class.java)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                    .putExtra(com.petnotifications.widget.PetWidget.EXTRA_SHOW_PRO, true),
+            )
+        }
     }
 
     private fun openApp(reminderId: Long?, showMissed: Boolean = false, bondPath: Boolean = false) {
@@ -2044,7 +2122,14 @@ class PetOverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeL
         private const val ACTION_TRICK = "com.petnotifications.TRICK"
         private const val EXTRA_REWARD = "reward"
         const val EXTRA_BOND_PATH = "bond_path"
-        private const val UPCOMING_MAX = 6
+        private const val UPCOMING_MAX = 3
+        /** Lugar mínimo al costado de la mascota para el globo «Lo que viene» (si no, va debajo). */
+        private const val UPCOMING_SIDE_MIN_DP = 230
+        private const val UPCOMING_PREVIEW_MS = 6_000L
+        private const val ACTION_PREVIEW_UPCOMING = "com.petnotifications.PREVIEW_UPCOMING"
+        private const val EXTRA_STYLE = "style"
+        /** Cuánto esperar a que arranque el dictado. */
+        private const val VOICE_START_MS = 4_000L
         private const val ACTION_SHOW = "com.petnotifications.SHOW"
         private const val ACTION_DISMISS = "com.petnotifications.DISMISS"
         private const val EXTRA_KEY = "key"
@@ -2105,6 +2190,13 @@ class PetOverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeL
         /** Saca el aviso del globo o de la cola (por ejemplo, tras tocar "Hecho" en la notificación). */
         fun dismiss(ctx: Context, key: String) {
             runCatching { ctx.startService(Intent(ctx, PetOverlayService::class.java).setAction(ACTION_DISMISS).putExtra(EXTRA_KEY, key)) }
+        }
+
+        /** Vista previa de un globo «Lo que viene» en la mascota que ya está en pantalla. */
+        fun previewUpcoming(ctx: Context, style: UpcomingStyle) {
+            runCatching {
+                ctx.startService(Intent(ctx, PetOverlayService::class.java).setAction(ACTION_PREVIEW_UPCOMING).putExtra(EXTRA_STYLE, style.name))
+            }
         }
 
         /** "+1" del vínculo sobre la mascota que ya está en pantalla. */

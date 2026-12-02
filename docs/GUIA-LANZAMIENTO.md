@@ -44,6 +44,7 @@ Si querés, Claude Code te prepara los textos corregidos para copiar y pegar.
 1. **Política:** entrá a **Política › Contenido de la app › Política de privacidad** y pegá `https://mimupet.pages.dev/privacidad.html`. Antes tenés que haber hecho el paso 1.
 2. **Seguridad de los datos:** está en la misma sección. Es un cuestionario sobre qué datos junta la app. Las respuestas, según lo que hace MimuPet:
    - **¿Recopila o comparte datos?** No. La app no tiene acceso a internet: recordatorios, nombre de la mascota y calendario quedan en el celular.
+   - **Dictado (desde 1.0.81):** la app ahora pide el **micrófono**. El audio va del celular al servicio de voz de Google; la app no lo recibe ni lo guarda. Antes de enviar el formulario, confirmar con la guía oficial de Google si hay que declarar «Audio» («grabaciones de voz», procesado de forma efímera, opcional, para una función de la app). La respuesta «No» de arriba depende de eso.
    - **Compras:** las hace Google Play, no la app. Google las declara por su lado.
    - **«Enviar comentarios»:** abre tu app de correo, y la persona decide si lo manda. La app no envía nada sola.
    - **Copia de seguridad:** es la de Android, en la cuenta de Google del usuario. No llega a nosotros.

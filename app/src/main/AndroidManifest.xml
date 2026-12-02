@@ -17,6 +17,9 @@
     <uses-permission android:name="android.permission.READ_CALENDAR" />
     <!-- Solo si el usuario activa "Guardar mis recordatorios en Google Calendar" (Pro). -->
     <uses-permission android:name="android.permission.WRITE_CALENDAR" />
+    <!-- Dictar un recordatorio (Pro): solo al tocar el micrófono. El audio lo procesa el servicio de voz del teléfono. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
     <!-- La librería de compras de Google Play (Billing) trae, por su componente de reportes
          (com.google.android.datatransport), permisos de red que la app no usa: la compra la hace la
          app Play Store. Se quitan para cumplir "tus datos no salen del celular" (tarea 11, opción A). -->
@@ -26,6 +29,9 @@
     <queries>
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
         </intent>
     </queries>
 
@@ -49,6 +55,16 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Transparente: escucha mientras se dicta en el recordatorio rápido (ver VoiceActivity). -->
+        <activity
+            android:name=".voice.VoiceActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleInstance"
+            android:taskAffinity=""
+            android:configChanges="orientation|screenSize|screenLayout|keyboard|keyboardHidden|uiMode"
+            android:theme="@style/Theme.PetNotifications.Voice" />
 
         <service
             android:name=".overlay.PetOverlayService"

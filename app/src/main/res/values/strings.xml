@@ -256,10 +256,11 @@
     <string name="pro_row_insist">Mimu won’t let you forget</string>
     <string name="pro_row_insist_free">Every 10 min, up to 3 times</string>
     <string name="pro_row_insist_pro">Until you see it</string>
+    <string name="pro_row_dictation">Voice reminders</string>
     <string name="pro_row_widget">Home screen widget</string>
     <string name="pro_row_repeats">Repeats your way: chosen weekdays, every X days, monthly</string>
     <string name="pro_row_repeats_free">Once, daily, weekly</string>
-    <string name="pro_row_more">The rest: Caramel bubble, size and transparency, voice and do not disturb hours</string>
+    <string name="pro_row_more">The rest: Caramel bubble, coming up bubbles, size and transparency, voice and do not disturb hours</string>
     <string name="pro_also_free">Also on the free plan</string>
     <string name="pro_row_calendar">Google Calendar: event alerts and your reminders saved there</string>
     <string name="pro_row_voice">Sound said out loud</string>
@@ -353,7 +354,27 @@
     <string name="diag_kill_back_boot">came back after restarting</string>
 
     <!-- Panel de próximos avisos (tirón a la izquierda) -->
-    <string name="upcoming_title">Upcoming alerts</string>
+    <string name="upcoming_title">Coming up</string>
+    <string name="upcoming_style_title">Coming up bubble</string>
+    <string name="upcoming_style_help">The one that appears with a swipe to the left.</string>
+    <string name="upcoming_style_paper">Paper slip</string>
+    <string name="upcoming_style_cloud">Little cloud</string>
+    <string name="upcoming_style_rose">Rosy</string>
+    <string name="upcoming_style_even">Cloud</string>
+    <string name="upcoming_style_bubble">Bubble</string>
+    <string name="upcoming_sample_1">Exam</string>
+    <string name="upcoming_sample_2">Call mom</string>
+    <string name="upcoming_sample_3">Pay the bill</string>
+    <string name="voice_start">Dictate</string>
+    <string name="voice_stop">Stop dictating</string>
+    <string name="voice_starting">One second…</string>
+    <string name="voice_listening">I’m listening… Tell me what to remind you</string>
+    <string name="voice_offline">No connection: type it</string>
+    <string name="voice_not_heard">I didn’t catch that. Try again</string>
+    <string name="voice_unavailable">I can’t listen right now: type it</string>
+    <string name="voice_need_mic">To dictate, Mimu needs the microphone. It only listens when you tap this button.</string>
+    <string name="voice_open_settings">Open settings</string>
+    <string name="voice_pro_line">With Pro, dictate to Mimu</string>
     <string name="upcoming_empty">No alerts in the next 7 days.</string>
     <string name="upcoming_hint">Tap to close</string>
 
@@ -748,6 +769,7 @@
     <string name="trial_end_insist">choosing how much alerts insist</string>
     <string name="trial_end_widget">the home screen widget</string>
     <string name="trial_end_repeats">repeats your way (the ones you have keep going)</string>
+    <string name="trial_end_dictation">voice reminders</string>
     <string name="trial_end_used">%1$s (you used it)</string>
     <string name="trial_end_stays">Your reminders and the bond you built stay the same.</string>
     <string name="trial_end_buy">Buy Pro</string>

@@ -60,6 +60,12 @@
     <string name="free_pets_change_title">Cambiá tu mascota gratis</string>
     <string name="free_pets_change_body">La podés cambiar una sola vez. Después, para usar otras, está Pro, que trae las 7.</string>
     <string name="missed_tap_to_see">Tocá para ver la lista.</string>
+    <string name="voice_listening">Te escucho… Decime qué te recuerdo</string>
+    <string name="voice_offline">Sin conexión: escribilo</string>
+    <string name="voice_not_heard">No te escuché bien. Probá otra vez</string>
+    <string name="voice_unavailable">Ahora no puedo escucharte: escribilo</string>
+    <string name="voice_need_mic">Para dictar, Mimu necesita el micrófono. Solo escucha cuando tocás este botón.</string>
+    <string name="voice_pro_line">Con Pro, dictale a Mimu</string>
     <string name="upcoming_empty">No tenés avisos en los próximos 7 días.</string>
     <string name="upcoming_hint">Tocá para cerrar</string>
     <string name="quick_past">Elegí un día y una hora que todavía no pasaron.</string>

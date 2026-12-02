@@ -37,7 +37,7 @@ Este archivo reemplaza al traspaso del 05/11. Lo vigente está acá. Si algo de 
 
 - [ ] **Cowork:** rehacer `redes/mimupet-video2-ronda-7.mp4` sin las siluetas de las mascotas que vienen. `redes/mimupet-teaser-leon.mp4` queda guardado hasta que salga el pack.
 - [ ] **Cowork:** pasarle a Code las escenas del video del emulador para las capturas de la tienda.
-- [ ] **Code:** globo de próximos avisos con 5 estilos (pedido `2026-12-02-globo-proximos-avisos.md`).
+- [x] **Code:** globo de próximos avisos con 5 estilos y recordatorio por voz: hechos en 1.0.81 (ver `para-cowork/2026-12-02-globo-y-voz.md`, con dudas y textos para revisar).
 - [x] **Code:** Pro con más motivos para pagar: hecho en 1.0.80 (ver `para-cowork/2026-12-01-pro-con-mas-motivos.md`, con textos para revisar).
 - [x] **Code:** lista de avisos como línea del día y semanas siguientes: hecho en 1.0.77 y 1.0.78.
 - [ ] **Ariel:**

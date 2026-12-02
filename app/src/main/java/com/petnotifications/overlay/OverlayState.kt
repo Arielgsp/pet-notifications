@@ -51,7 +51,13 @@ sealed interface FxPhase {
     /** La tarjeta con el aviso; [letter]: se abrió desde una carta (cerrarla no la saca de sus pies). */
     data class Bubble(val alert: PetAlert, val autoHideMs: Long?, val hint: String, val letter: Letter? = null) : FxPhase
     /** Panel con los próximos avisos (tirón hacia la izquierda sobre la mascota). */
-    data class Upcoming(val items: List<UpcomingItem>, val id: Long) : FxPhase
+    data class Upcoming(
+        val items: List<UpcomingItem>,
+        val id: Long,
+        val style: com.petnotifications.UpcomingStyle,
+        /** Vista previa de un estilo de Pro sin Pro (desde Ajustes): tocarlo abre Pro. */
+        val preview: Boolean = false,
+    ) : FxPhase
 }
 
 /** Un aviso futuro para el panel: recordatorio propio o evento del calendario. */

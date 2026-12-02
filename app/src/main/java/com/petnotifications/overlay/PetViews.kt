@@ -702,7 +702,7 @@ private fun FxLayers(
                 phase, state.who, bubble, Modifier.onSizeChanged { onBubbleHeight(it.height) },
                 side = state.fxSide, anchorX = state.anchorX, held = state.held, paw = PetModel.pawColors(state.pet, state.coat),
             )
-            is FxPhase.Upcoming -> UpcomingPanel(phase, state.fxSide, state.anchorY, state.anchorX, below, bubble, Modifier.onSizeChanged { onBubbleHeight(it.height) })
+            is FxPhase.Upcoming -> UpcomingBubble(phase, state.fxSide, state.anchorY, state.anchorX, below, bubble, Modifier.onSizeChanged { onBubbleHeight(it.height) })
             FxPhase.None -> if (state.hearts.isNotEmpty() || state.plusOnes.isNotEmpty()) Spacer(Modifier.height(150.dp))
         }
         if (state.hearts.isNotEmpty()) {

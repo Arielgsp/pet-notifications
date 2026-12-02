@@ -177,6 +177,10 @@ import com.petnotifications.PetType
 import com.petnotifications.Bond
 import com.petnotifications.Shop
 import com.petnotifications.R
+import com.petnotifications.UpcomingStyle
+import com.petnotifications.overlay.UpcomingThumb
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import com.petnotifications.PetView
 import com.petnotifications.petPainter
 import com.petnotifications.Prefs
@@ -269,6 +273,7 @@ fun SettingsScreen(
     var showPro by remember { mutableStateOf(false) }
     var theme by remember { mutableIntStateOf(prefs.theme) }
     var bubbleStyle by remember(isPro) { mutableIntStateOf(prefs.bubbleStyle) }
+    var upcomingStyle by remember(isPro) { mutableStateOf(prefs.upcomingStyle) }
     var quietAlerts by remember { mutableStateOf(prefs.quietAlerts) }
     var friendly by remember { mutableIntStateOf(prefs.friendlyLevel) }
     /** Mascota y pelaje Pro que se están probando en la mascota flotante (sin Pro), o null. */
@@ -2169,6 +2174,47 @@ fun SettingsScreen(
         BondPathPage(petName ?: stringResource(pet.nameRes), bondHearts)
     }
 
+    /** "Globo de lo que viene": 5 miniaturas; sin Pro, los que no son el de por defecto se ven un rato en la mascota. */
+    @Composable
+    fun UpcomingStyleCard() = PetCard {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.upcoming_style_title), fontSize = 14.sp, fontWeight = FontWeight(800), color = c.ink)
+            if (!isPro) ProTag(Modifier.padding(start = 8.dp))
+        }
+        Text(stringResource(R.string.upcoming_style_help), fontSize = 12.sp, fontWeight = FontWeight(600), color = c.inkMuted)
+        UpcomingStyle.entries.chunked(2).forEach { pair ->
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 10.dp).height(IntrinsicSize.Min)) {
+                pair.forEach { style ->
+                    val selected = upcomingStyle == style
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .clip(RoundedCornerShape(16.dp))
+                            .border(if (selected) 2.dp else 1.dp, if (selected) c.cocoa else c.line, RoundedCornerShape(16.dp))
+                            .clickable {
+                                if (isPro || style == UpcomingStyle.DEFAULT) {
+                                    upcomingStyle = style
+                                    if (isPro) prefs.upcomingStyle = style
+                                } else if (PetOverlayService.running && !PetOverlayService.hiddenNow) {
+                                    PetOverlayService.previewUpcoming(ctx, style)
+                                } else showPro = true
+                            }
+                            .padding(vertical = 8.dp),
+                    ) {
+                        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { UpcomingThumb(style) }
+                        Text(
+                            stringResource(style.labelRes), style = MaterialTheme.typography.labelLarge,
+                            color = if (selected) c.cocoa else c.inkMuted,
+                        )
+                    }
+                }
+                if (pair.size == 1) Spacer(Modifier.weight(1f))
+            }
+        }
+    }
+
     /** "Cómo se ve la mascota": su nombre, tamaño y transparencia (Pro), modo fantasma y qué tan inquieta es. */
     @Composable
     fun LookPage(padding: PaddingValues) = SubPage(padding) {
@@ -2224,6 +2270,7 @@ fun SettingsScreen(
                 prefs.liveliness = it
             }
         }
+        UpcomingStyleCard()
     }
 
     @Composable

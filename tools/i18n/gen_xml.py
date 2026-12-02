@@ -32,7 +32,7 @@ if dup:
 OK_ACCENT = {w.lower() for w in """
     aquí ahí así sí mí está están qué más después además también días día esté estés será sé aún dé
     atrás jamás quizás país inglés según ningún algún tenía tenías demás estás
-    gané aprendí guardé
+    gané aprendí guardé escuché mamá
 """.split()}
 VOSEO_WORD = re.compile(r"(?<![\w])(\w+(?:á|é|í|ás|és|ís))(?![\w])", re.I)
 VOSEO_LIST = re.compile(

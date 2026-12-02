@@ -134,6 +134,11 @@ fun QuickNoteCard(
     onResize: (Int) -> Unit,
     onSave: (String, Long) -> Unit,
     onCancel: () -> Unit,
+    /** Dictado; null si el teléfono no tiene reconocimiento de voz (el micrófono no aparece). */
+    voice: com.petnotifications.voice.VoiceState? = null,
+    isPro: Boolean = true,
+    onMic: () -> Unit = {},
+    onVoiceAction: (com.petnotifications.voice.VoiceNotice) -> Unit = {},
 ) {
     var text by remember { mutableStateOf("") }
     var whenIndex by remember { mutableIntStateOf(QuickWhen.HOUR_1.ordinal) }
@@ -148,6 +153,31 @@ fun QuickNoteCard(
         val h = hourText.toIntOrNull()?.takeIf { it in 0..23 } ?: return null
         val m = minuteText.toIntOrNull()?.takeIf { it in 0..59 } ?: return null
         return LocalDate.now().plusDays(dayOffset.toLong()).atTime(h, m).atZone(zone).toInstant().toEpochMilli()
+    }
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    /** Lo que estaba escrito al empezar a dictar: lo dictado va después. */
+    var before by remember { mutableStateOf("") }
+    if (voice != null) {
+        LaunchedEffect(voice.active) { if (voice.active) before = text.trim() }
+        // El texto aparece en el campo a medida que se reconoce.
+        LaunchedEffect(voice.partial) { if (voice.active && voice.partial.isNotEmpty()) text = joinDictated(before, voice.partial) }
+        LaunchedEffect(voice.result) {
+            val said = voice.result?.second ?: return@LaunchedEffect
+            val parsed = com.petnotifications.voice.Voice.parse(ctx, said)
+            text = joinDictated(before, parsed.title)
+            com.petnotifications.Prefs(ctx).usedDictation = true
+            val day = parsed.at?.toLocalDate()?.let { java.time.temporal.ChronoUnit.DAYS.between(LocalDate.now(), it).toInt() }
+            if (parsed.at != null && day != null && day in 0..365) {
+                // Como si se hubiera elegido en el calendario, con el día y la hora a la vista.
+                whenIndex = CUSTOM
+                dayOffset = day
+                hourText = "%02d".format(parsed.at.hour)
+                minuteText = "%02d".format(parsed.at.minute)
+            } else if (parsed.at != null) {
+                // Más lejos de lo que llega el calendario de la cartita: queda todo como título.
+                text = joinDictated(before, said)
+            }
+        }
     }
     val at = chosenAt()
     val valid = at != null && at > System.currentTimeMillis()
@@ -167,6 +197,8 @@ fun QuickNoteCard(
     // La mascota sube (y vuelve) de a poco, y la cartita con ella.
     val shownTop by androidx.compose.animation.core.animateIntAsState(petTop.intValue, tween(200), label = "petTop")
     val appear = remember { Animatable(0f) }
+    // Mientras escucha, ladea la cabeza.
+    val listenTilt by androidx.compose.animation.core.animateFloatAsState(if (voice?.active == true) -7f else 0f, tween(300), label = "listen")
     LaunchedEffect(Unit) { appear.animateTo(1f, tween(320)) }
     fun save() {
         if (canSave) onSave(text.trim(), at!!)
@@ -204,7 +236,11 @@ fun QuickNoteCard(
             modifier = Modifier
                 .offset { IntOffset(pet.x, pet.top) }
                 .size(with(density) { pet.width.toDp() }, with(density) { pet.height.toDp() })
-                .graphicsLayer { alpha = look.alpha },
+                .graphicsLayer {
+                    alpha = look.alpha
+                    rotationZ = listenTilt
+                    transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 0.95f)
+                },
         )
         if (closing.value) return@BoxWithConstraints
         val margin = with(density) { 8.dp.toPx() }.roundToInt()
@@ -259,6 +295,7 @@ fun QuickNoteCard(
             }
             // El texto, sin caja: sobre una línea punteada color pelaje.
             val hint = stringResource(R.string.reminder_what)
+            Row(verticalAlignment = Alignment.CenterVertically) {
             BasicTextField(
                 value = text,
                 onValueChange = { text = it },
@@ -268,7 +305,7 @@ fun QuickNoteCard(
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(onDone = { save() }),
                 modifier = Modifier
-                    .fillMaxWidth()
+                    .weight(1f)
                     .focusRequester(focus)
                     .semantics { contentDescription = hint }
                     .drawBehind {
@@ -286,6 +323,9 @@ fun QuickNoteCard(
                     }
                 },
             )
+            if (voice != null) com.petnotifications.voice.MicButton(voice, isPro, onMic)
+            }
+            if (voice != null) com.petnotifications.voice.VoiceLine(voice, onVoiceAction)
             // Las horas; con este ancho se parten en dos filas y "Anotado" queda al final, a la derecha.
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -402,6 +442,12 @@ private fun ArrowButton(text: String, enabled: Boolean, onClick: () -> Unit) {
         Text(text, fontFamily = Nunito, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, color = if (enabled) Cocoa else Line)
     }
 }
+
+/** Lo que ya estaba escrito y, después, lo dictado. */
+internal fun joinDictated(before: String, said: String) =
+    if (before.isEmpty()) said.replaceFirstChar { it.uppercase() }
+    else if (said.isEmpty()) before
+    else "$before $said"
 
 /** Minutos del día, dentro de las 24 h. */
 internal fun stepTime(total: Int) = ((total % MINUTES_IN_DAY) + MINUTES_IN_DAY) % MINUTES_IN_DAY

@@ -44,6 +44,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.petnotifications.R
+import com.petnotifications.overlay.joinDictated
+import com.petnotifications.voice.MicButton
+import com.petnotifications.voice.Voice
+import com.petnotifications.voice.VoiceLine
+import com.petnotifications.voice.VoiceNotice
+import com.petnotifications.voice.VoiceSession
+import com.petnotifications.voice.VoiceState
 import com.petnotifications.Repeat
 import com.petnotifications.RepeatRule
 import com.petnotifications.data.firstOccurrence
@@ -163,6 +170,38 @@ fun ReminderEditor(
     }
     val dateFmt = dayFormatter()
 
+    // Dictado (Pro): el micrófono del campo del título.
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val prefs = remember { com.petnotifications.Prefs(ctx) }
+    val voice = remember { VoiceState() }
+    val canDictate = remember { Voice.available(ctx) }
+    var session by remember { mutableStateOf<VoiceSession?>(null) }
+    var before by remember { mutableStateOf("") }
+    fun listen() {
+        before = title.trim()
+        session = VoiceSession(ctx, voice).also { it.start() }
+    }
+    val micPermission = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        prefs.micDenied = !granted
+        if (granted) listen() else voice.notice = VoiceNotice.MIC_DENIED
+    }
+    LaunchedEffect(voice.partial) { if (voice.active && voice.partial.isNotEmpty()) title = joinDictated(before, voice.partial) }
+    LaunchedEffect(voice.result) {
+        val said = voice.result?.second ?: return@LaunchedEffect
+        val parsed = Voice.parse(ctx, said)
+        title = joinDictated(before, parsed.title)
+        prefs.usedDictation = true
+        parsed.at?.let {
+            date = it.toLocalDate()
+            time = it.toLocalTime()
+        }
+    }
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { session?.cancel() } }
+    // Se fue de la app: deja de escuchar.
+    androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_STOP) { session?.cancel() }
+
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(if (initial == null || initial.id == 0L) R.string.new_reminder else R.string.edit_reminder)) },
@@ -171,8 +210,26 @@ fun ReminderEditor(
                 OutlinedTextField(
                     value = title, onValueChange = { title = it },
                     label = { Text(stringResource(R.string.reminder_what)) }, singleLine = true,
+                    trailingIcon = if (!canDictate) null else ({
+                        MicButton(voice, isPro) {
+                            when {
+                                voice.active -> session?.stop()
+                                !isPro -> voice.notice = VoiceNotice.PRO
+                                Voice.hasMic(ctx) -> listen()
+                                else -> voice.notice = if (prefs.micDenied) VoiceNotice.MIC_DENIED else VoiceNotice.ASK_MIC
+                            }
+                        }
+                    }),
                     modifier = Modifier.fillMaxWidth(),
                 )
+                VoiceLine(voice) { notice ->
+                    when (notice) {
+                        VoiceNotice.PRO -> onLocked()
+                        VoiceNotice.ASK_MIC -> micPermission.launch(android.Manifest.permission.RECORD_AUDIO)
+                        VoiceNotice.MIC_DENIED -> Voice.openAppSettings(ctx)
+                        else -> Unit
+                    }
+                }
                 OutlinedTextField(
                     value = note, onValueChange = { note = it },
                     label = { Text(stringResource(R.string.reminder_note)) }, maxLines = 3,

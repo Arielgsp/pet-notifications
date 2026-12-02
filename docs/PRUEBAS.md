@@ -1206,6 +1206,28 @@ Abrí la app una vez con esta versión antes de empezar: ahí toma nota del arra
 | 88.17 | Ropa nueva: Herramientas de dueño › «Ver la ropa nueva». Probar moñito, bufanda, cascabel, diadema, sombrero, gorrito de cumpleaños, canasta, nube y caja en cada mascota. | Se ven bien de frente, de perfil y al girar; las camas, solo echada o dormida. Sin el interruptor no aparecen en ningún lado. | |
 
 ---
+## 89. Globo «Lo que viene» y recordatorio por voz (versión 1.0.81)
+
+| # | Prueba | Qué tiene que pasar | Resultado |
+|---|---|---|---|
+| 89.1 | Tirón a la izquierda sobre la mascota. | Sale «Lo que viene» en un papelito, con hasta 3 avisos. Hoy muestra solo la hora; otro día, «Mañana» o «Vie». Tocarlo abre la app. | |
+| 89.2 | Con Pro: Ajustes › Cómo se ve la mascota › «Globo de lo que viene». Elegir cada uno y probar el tirón. | Papelito, Nubecita, Rosita (con corazoncitos), Nube y Burbuja. **Decidir cuál queda gratis.** | |
+| 89.3 | Cada globo con la mascota a la izquierda, a la derecha, arriba de todo y en horizontal. | Nunca la tapa; la cola apunta a su cabeza y se espeja con la mascota a la izquierda. | |
+| 89.4 | Plan gratis: tocar un globo que no es el Papelito. | La mascota lo muestra 6 segundos con «Ver Pro»; tocarlo abre Pro. El elegido sigue siendo el Papelito. | |
+| 89.5 | Con un globo de Pro elegido, pasar al plan gratis y volver a Pro. | En gratis vuelve el Papelito; con Pro vuelve el elegido. | |
+| 89.6 | Recordatorio rápido (tirón hacia abajo) › micrófono, la primera vez. | Una línea explica para qué; «Permitir» abre el permiso (la cartita se esconde mientras tanto) y después escucha. **En Xiaomi**, si dice «Ahora no puedo escucharte», revisar el permiso «Mostrar ventanas emergentes en segundo plano». | |
+| 89.7 | Dictar «mañana a las 9 llamar al médico». | El texto aparece mientras hablás; queda «Llamar al médico», mañana 09:00 a la vista. No se guarda hasta tocar «Anotado». | |
+| 89.8 | Dictar sin hora: «comprar leche». | Queda como título y se elige la hora con los botones. | |
+| 89.9 | «en 20 minutos apagar el horno», «el viernes a las 6 de la tarde dentista», «a las 9 y media sacar la basura». | Título limpio y día y hora correctos. | |
+| 89.10 | Lo mismo desde la app: Recordatorio › micrófono del título. | Completa título, fecha y hora. | |
+| 89.11 | Tocar el micrófono y quedarse callado; tocarlo de nuevo mientras escucha; cerrar la cartita mientras escucha. | «No te escuché bien» a los pocos segundos (12 como mucho); termina con lo dicho; deja de escuchar (se va el punto verde). | |
+| 89.12 | Con un video o música de fondo, dictar desde la cartita. | Puede pausarse un momento; al terminar vuelve la app que estaba. | |
+| 89.13 | Modo avión y dictar. | «Sin conexión: escribilo» (o entiende igual si el celular tiene el idioma descargado). | |
+| 89.14 | Negar el permiso y volver a tocar el micrófono. | Explica y «Abrir ajustes» lleva a los permisos de la app. | |
+| 89.15 | Plan gratis: micrófono. | Se ve con PRO; al tocarlo, «Con Pro, dictale a Mimu» y «Ver Pro». | |
+| 89.16 | Pantalla Pro. | Suma «Recordatorios por voz» y, en «Lo demás», los globos de lo que viene. | |
+
+---
 
 ## Si algo falla
 

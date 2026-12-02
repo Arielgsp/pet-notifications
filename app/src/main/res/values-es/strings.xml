@@ -255,10 +255,11 @@
     <string name="pro_row_insist">Mimu no te deja olvidar</string>
     <string name="pro_row_insist_free">Cada 10 min, hasta 3 veces</string>
     <string name="pro_row_insist_pro">Hasta que lo veas</string>
+    <string name="pro_row_dictation">Recordatorios por voz</string>
     <string name="pro_row_widget">Widget en la pantalla de inicio</string>
     <string name="pro_row_repeats">Repeticiones a tu manera: días sueltos, cada X días, todos los meses</string>
     <string name="pro_row_repeats_free">Una vez, diarias, semanales</string>
-    <string name="pro_row_more">Lo demás: globo Caramelo, tamaño y transparencia, voz y horario de No molestar</string>
+    <string name="pro_row_more">Lo demás: globo Caramelo, globos de lo que viene, tamaño y transparencia, voz y horario de No molestar</string>
     <string name="pro_also_free">También en el plan gratis</string>
     <string name="pro_row_calendar">Google Calendar: avisos de tus eventos y tus recordatorios guardados ahí</string>
     <string name="pro_row_voice">Onomatopeya en voz alta</string>
@@ -352,7 +353,27 @@
     <string name="diag_kill_back_boot">volvió al reiniciar</string>
 
     <!-- Panel de próximos avisos (tirón a la izquierda) -->
-    <string name="upcoming_title">Próximos avisos</string>
+    <string name="upcoming_title">Lo que viene</string>
+    <string name="upcoming_style_title">Globo de lo que viene</string>
+    <string name="upcoming_style_help">El que aparece con un tirón a la izquierda.</string>
+    <string name="upcoming_style_paper">Papelito</string>
+    <string name="upcoming_style_cloud">Nubecita</string>
+    <string name="upcoming_style_rose">Rosita</string>
+    <string name="upcoming_style_even">Nube</string>
+    <string name="upcoming_style_bubble">Burbuja</string>
+    <string name="upcoming_sample_1">Examen</string>
+    <string name="upcoming_sample_2">Llamar a mamá</string>
+    <string name="upcoming_sample_3">Pagar la luz</string>
+    <string name="voice_start">Dictar</string>
+    <string name="voice_stop">Terminar de dictar</string>
+    <string name="voice_starting">Un segundo…</string>
+    <string name="voice_listening">Te escucho… Dime qué te recuerdo</string>
+    <string name="voice_offline">Sin conexión: escríbelo</string>
+    <string name="voice_not_heard">No te escuché bien. Prueba otra vez</string>
+    <string name="voice_unavailable">Ahora no puedo escucharte: escríbelo</string>
+    <string name="voice_need_mic">Para dictar, Mimu necesita el micrófono. Solo escucha cuando tocas este botón.</string>
+    <string name="voice_open_settings">Abrir ajustes</string>
+    <string name="voice_pro_line">Con Pro, díctale a Mimu</string>
     <string name="upcoming_empty">No tienes avisos en los próximos 7 días.</string>
     <string name="upcoming_hint">Toca para cerrar</string>
 
@@ -747,6 +768,7 @@
     <string name="trial_end_insist">elegir cuánto insisten los avisos</string>
     <string name="trial_end_widget">el widget en la pantalla de inicio</string>
     <string name="trial_end_repeats">las repeticiones a tu manera (las que ya tienes siguen sonando)</string>
+    <string name="trial_end_dictation">los recordatorios por voz</string>
     <string name="trial_end_used">%1$s (lo usabas)</string>
     <string name="trial_end_stays">Tus recordatorios y el cariño que juntaron quedan igual.</string>
     <string name="trial_end_buy">Comprar Pro</string>

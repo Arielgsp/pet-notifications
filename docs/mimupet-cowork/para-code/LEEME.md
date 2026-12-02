@@ -4,7 +4,8 @@ Estado de cada archivo de esta carpeta (al 02/12/2026). Los marcados «Reemplaza
 
 | Archivo | Estado |
 | --- | --- |
-| `2026-12-02-globo-proximos-avisos.md` | **Para hacer** (5 estilos de globo; A por defecto provisorio, el resto Pro) |
+| `2026-12-02-recordatorio-por-voz.md` | Hecho en 1.0.81 (falta probar la voz en el Xiaomi) |
+| `2026-12-02-globo-proximos-avisos.md` | Hecho en 1.0.81 (A por defecto provisorio: lo decide Ariel) |
 | `2026-11-20-pro-con-mas-motivos.md` | Hecho en 1.0.80 |
 | `2026-11-18-lista-de-avisos.md` | Hecho en 1.0.78 (las semanas siguientes, en 1.0.77) |
 | `2026-11-18-icono-rosa.md` (+ `mimupet-icono-app-v2.zip`) | Hecho en 1.0.75 (falta ver en el Xiaomi el aro claro) |

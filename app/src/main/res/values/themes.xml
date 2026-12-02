@@ -9,4 +9,8 @@
         <item name="android:windowShowAnimation">@null</item>
         <item name="android:windowHideAnimation">@null</item>
     </style>
+    <style name="Theme.PetNotifications.Voice" parent="android:Theme.Translucent.NoTitleBar">
+        <item name="android:windowAnimationStyle">@null</item>
+        <item name="android:backgroundDimEnabled">false</item>
+    </style>
 </resources>

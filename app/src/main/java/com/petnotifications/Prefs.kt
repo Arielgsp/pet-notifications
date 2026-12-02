@@ -94,6 +94,21 @@ class Prefs(context: Context) {
         get() = if (isPro) sp.getInt(KEY_BUBBLE_STYLE, BUBBLE_CLOUD) else BUBBLE_CLOUD
         set(v) = sp.edit { putInt(KEY_BUBBLE_STYLE, v) }
 
+    /** Globo «Lo que viene»: el de por defecto es gratis; los otros, de Pro (sin Pro vuelve al de por defecto). */
+    var upcomingStyle: UpcomingStyle
+        get() = if (isPro) UpcomingStyle.from(sp.getString(KEY_UPCOMING_STYLE, null)) else UpcomingStyle.DEFAULT
+        set(v) = sp.edit { putString(KEY_UPCOMING_STYLE, v.name) }
+
+    /** Le negó el micrófono al dictado: la próxima vez se explica cómo activarlo. */
+    var micDenied: Boolean
+        get() = sp.getBoolean(KEY_MIC_DENIED, false)
+        set(v) = sp.edit { putBoolean(KEY_MIC_DENIED, v) }
+
+    /** Ya dictó algún recordatorio (para el cierre de la prueba). */
+    var usedDictation: Boolean
+        get() = sp.getBoolean(KEY_DICTATION, false)
+        set(v) = sp.edit { putBoolean(KEY_DICTATION, v) }
+
     /** Todos los avisos "sin interrumpir": no aparecen en pantalla, la mascota deja una carta sin interrumpir. */
     var quietAlerts: Boolean
         get() = sp.getBoolean(KEY_QUIET_ALERTS, false)
@@ -529,6 +544,9 @@ class Prefs(context: Context) {
         const val KEY_BUBBLE_STYLE = "bubble_style"
         const val BUBBLE_CARAMEL = 0
         const val BUBBLE_CLOUD = 1
+        const val KEY_UPCOMING_STYLE = "upcoming_style"
+        const val KEY_MIC_DENIED = "mic_denied"
+        const val KEY_DICTATION = "dictation_used"
         const val KEY_QUIET_ALERTS = "quiet_alerts"
         const val KEY_FRIENDLY = "friendly"
         const val FRIENDLY_OFF = 0

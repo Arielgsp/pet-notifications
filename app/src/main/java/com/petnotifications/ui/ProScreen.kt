@@ -81,6 +81,7 @@ fun ProDialog(onDismiss: () -> Unit) {
                 CompareRow(stringResource(R.string.pro_row_calendar), no, yes, strong = true)
                 CompareRow(stringResource(R.string.pro_row_widget), no, yes, strong = true)
                 CompareRow(stringResource(R.string.pro_row_repeats), stringResource(R.string.pro_row_repeats_free), yes, strong = true)
+                CompareRow(stringResource(R.string.pro_row_dictation), no, yes, strong = true)
                 CompareRow(stringResource(R.string.pro_row_pets), stringResource(R.string.pro_row_pets_free), stringResource(R.string.pro_row_pets_pro), strong = true)
                 CompareRow(stringResource(R.string.pro_row_more), no, yes)
                 if (com.petnotifications.Shop.COATS_FOR_SALE) {
@@ -178,6 +179,7 @@ fun TrialEndDialog(prefs: Prefs, onBuy: () -> Unit, onStayFree: () -> Unit) {
         R.string.trial_end_insist to prefs.usedInsist(),
         R.string.trial_end_widget to prefs.usedWidget(),
         R.string.trial_end_repeats to false,
+        R.string.trial_end_dictation to prefs.usedDictation,
     )
     AlertDialog(
         onDismissRequest = onStayFree,
