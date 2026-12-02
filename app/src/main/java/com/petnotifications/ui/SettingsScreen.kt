@@ -126,6 +126,7 @@ import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.AlertDialog
 import com.petnotifications.Repeat
 import com.petnotifications.data.nextOccurrence
+import com.petnotifications.RepeatRule
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
@@ -205,6 +206,8 @@ fun SettingsScreen(
     onShowTutorial: () -> Unit = {},
     openBondPath: Boolean = false,
     onBondPathShown: () -> Unit = {},
+    openPro: Boolean = false,
+    onProShown: () -> Unit = {},
     showMissed: Boolean = false,
     onMissedShown: () -> Unit = {},
     newReminder: Boolean = false,
@@ -234,6 +237,7 @@ fun SettingsScreen(
     var snooze by remember { mutableIntStateOf(prefs.snoozeMinutes) }
     var insistMinutes by remember { mutableIntStateOf(prefs.insistMinutes) }
     var insistMax by remember { mutableIntStateOf(prefs.insistMax) }
+    var insistAll by remember { mutableStateOf(prefs.insistAll) }
     var autoHide by remember { mutableStateOf(prefs.autoHide) }
     var autoSeconds by remember { mutableIntStateOf(prefs.autoHideSeconds) }
     var voice by remember { mutableStateOf(prefs.voice) }
@@ -478,6 +482,12 @@ fun SettingsScreen(
         }
     }
     val celebration = remember(bondVersion) { Bond.pending(ctx) }
+    LaunchedEffect(openPro) {
+        if (openPro) {
+            showPro = true
+            onProShown()
+        }
+    }
     LaunchedEffect(openBondPath) {
         if (openBondPath) {
             tab = TAB_PET
@@ -797,7 +807,7 @@ fun SettingsScreen(
                 val meta = listOfNotNull(
                     whenText ?: if (showDay) formatWhen(item.at).substringBefore(" · ") else null,
                     if (item.event != null) stringResource(R.string.home_calendar_meta) else null,
-                    if (repeat != Repeat.NONE) stringResource(repeat.labelRes) else null,
+                    if (repeat != Repeat.NONE) item.reminder?.let { RepeatRule.parse(it.repeat).label(ctx) } else null,
                 )
                 if (meta.isNotEmpty()) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1067,11 +1077,7 @@ fun SettingsScreen(
         fun scheduledOn(day: java.time.LocalDate): List<HomeItem> {
             val mine = reminders.filter { !it.fired }.mapNotNull { r ->
                 val first = java.time.Instant.ofEpochMilli(r.timeMillis).atZone(zone)
-                val hits = when (Repeat.from(r.repeat)) {
-                    Repeat.NONE -> first.toLocalDate() == day
-                    Repeat.DAILY -> !day.isBefore(first.toLocalDate())
-                    Repeat.WEEKLY -> !day.isBefore(first.toLocalDate()) && day.dayOfWeek == first.dayOfWeek
-                }
+                val hits = RepeatRule.parse(r.repeat).occursOn(day, first.toLocalDate())
                 if (hits) first.with(day).toInstant().toEpochMilli().let { HomeItem(it, r.title, r, null, "local:${r.id}:$it") } else null
             }
             val cal = events.filter { e -> e.eventBegin?.let { dayOf(it) == day } == true }.map { HomeItem(it.eventBegin ?: 0L, it.title, null, it, it.key) }
@@ -1112,6 +1118,21 @@ fun SettingsScreen(
                 events.map { HomeItem(it.eventBegin ?: 0L, it.title, null, it) }).filter { dayOf(it.at).isAfter(end) }.sortedBy { it.at }.take(3)
         }
         val todayCount = byDay[today].orEmpty().count { it.key !in doneKeys }
+        // Ofertas de Pro en contexto (plan gratis), nunca más de una a la vez. Cerradas, la del calendario
+        // vuelve a los 7 días y la de insistir a la semana.
+        var offersVersion by remember { mutableIntStateOf(0) }
+        var eventsToday by remember { mutableIntStateOf(0) }
+        LaunchedEffect(today, isPro) {
+            eventsToday = if (!isPro && CalendarSource.hasPermission(ctx)) withContext(Dispatchers.IO) {
+                CalendarSource.countBetween(ctx, dayStart, today.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli())
+            } else 0
+        }
+        val calendarOffer = remember(offersVersion, eventsToday, isPro) { eventsToday > 0 && prefs.offerVisible(Prefs.OFFER_CALENDAR) }
+        val insistOffer = remember(offersVersion, isPro, calendarOffer) { !calendarOffer && prefs.offerVisible(Prefs.OFFER_INSIST) }
+        fun closeOffer(offer: String) {
+            prefs.hideOffer(offer, 7 * Prefs.DAY_MS)
+            offersVersion++
+        }
         val repeating = reminders.filter { Repeat.from(it.repeat) != Repeat.NONE }
 
         /** El aviso tal como lo manejan la mascota y las notificaciones. */
@@ -1139,7 +1160,7 @@ fun SettingsScreen(
                         val repeat = Repeat.from(r.repeat)
                         val next = when {
                             repeat == Repeat.NONE -> r.copy(fired = true).takeIf { !r.fired }
-                            item.key == "local:${r.id}:${r.timeMillis}" -> r.copy(timeMillis = nextOccurrence(r.timeMillis, repeat, r.timeMillis))
+                            item.key == "local:${r.id}:${r.timeMillis}" -> r.copy(timeMillis = nextOccurrence(r.timeMillis, RepeatRule.parse(r.repeat), r.timeMillis))
                             else -> null
                         }
                         next?.let {
@@ -1175,15 +1196,14 @@ fun SettingsScreen(
 
         @Composable
         fun DayTimeline(list: List<HomeItem>, isToday: Boolean) {
-            val repeatLabels = Repeat.entries.associateWith { stringResource(it.labelRes) }
             val lines = list.map { item ->
-                val repeat = item.reminder?.let { Repeat.from(it.repeat) } ?: Repeat.NONE
+                val rule = item.reminder?.let { RepeatRule.parse(it.repeat) } ?: RepeatRule.of(Repeat.NONE)
                 LineItem(
                     item.key, item.at, item.title,
-                    repeatLabel = if (repeat != Repeat.NONE) repeatLabels[repeat] else null,
+                    repeatLabel = if (rule.repeats) rule.label(ctx) else null,
                     calendar = item.event != null,
                     done = item.key in doneKeys,
-                    canMoveToTomorrow = repeat != Repeat.DAILY,
+                    canMoveToTomorrow = !rule.everyDay,
                 )
             }
             val byKey = list.associateBy { it.key }
@@ -1194,6 +1214,9 @@ fun SettingsScreen(
                 onOpen = { l -> byKey[l.key]?.let { it.reminder?.let { r -> detailId = r.id } ?: it.event?.let(::openEvent) } },
                 onDone = { l -> byKey[l.key]?.let(::markDone) },
                 onMove = { l, at -> byKey[l.key]?.let { moveTo(it, at) } },
+                offer = if (isToday && insistOffer) stringResource(R.string.offer_insist) else null,
+                onOffer = { showPro = true },
+                onCloseOffer = { closeOffer(Prefs.OFFER_INSIST) },
             )
         }
         @Composable
@@ -1250,6 +1273,13 @@ fun SettingsScreen(
         ) {
             trying?.let { (p, coat) -> item { TryCard(p, coat) } }
             item { AlertCard() }
+            if (calendarOffer) item {
+                OfferLine(
+                    if (eventsToday == 1) stringResource(R.string.offer_calendar_one) else stringResource(R.string.offer_calendar_many, eventsToday),
+                    onOpen = { showPro = true },
+                    onClose = { closeOffer(Prefs.OFFER_CALENDAR) },
+                )
+            }
             item {
                 fun goTo(page: Int) {
                     if (page == 0) selected = today
@@ -1488,7 +1518,10 @@ fun SettingsScreen(
             }
         }
         dressSlot?.let { slot ->
-            val available = Accessory.entries.filter { !it.forSale || it in bought || (Outfit.onSale(ctx, it) && priceOf(it) != null) }
+            val available = Accessory.entries.filter {
+                if (it.pack) Outfit.clothesUnlocked(ctx)
+                else !it.forSale || it in bought || (Outfit.onSale(ctx, it) && priceOf(it) != null)
+            }
             val items = dressItems(slot, available)
             val lockedText = stringResource(R.string.acc_locked)
             val lockedOneText = stringResource(R.string.acc_locked_one)
@@ -1840,6 +1873,9 @@ fun SettingsScreen(
         SectionLabel(stringResource(R.string.insist_title))
         PetCard {
             Text(stringResource(R.string.insist_help), style = MaterialTheme.typography.bodySmall, color = c.inkMuted)
+            if (!isPro) {
+                Text(stringResource(R.string.insist_free_note), style = MaterialTheme.typography.bodySmall, color = c.ink, modifier = Modifier.padding(vertical = 4.dp))
+            }
             ProLock(isPro, onLocked = { showPro = true }) {
                 Column {
                     val offLabel = stringResource(R.string.insist_off)
@@ -1852,10 +1888,19 @@ fun SettingsScreen(
                         Text(stringResource(R.string.insist_times_label), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 6.dp))
                         val onceLabel = stringResource(R.string.insist_once)
                         val timesLabel = stringResource(R.string.insist_times)
-                        ChipRow(listOf(1, 3, 5), insistMax, { if (it == 1) onceLabel else timesLabel.format(it) }) {
+                        ChipRow(listOf(1, 3, Prefs.INSIST_MAX), insistMax, { if (it == 1) onceLabel else timesLabel.format(it) }) {
                             insistMax = it
                             prefs.insistMax = it
                         }
+                    }
+                    Text(stringResource(R.string.insist_scope_label), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 6.dp))
+                    RadioRow(stringResource(R.string.insist_scope_all), stringResource(R.string.insist_scope_all_sub), insistAll) {
+                        insistAll = true
+                        prefs.insistAll = true
+                    }
+                    RadioRow(stringResource(R.string.insist_scope_some), stringResource(R.string.insist_scope_some_sub), !insistAll) {
+                        insistAll = false
+                        prefs.insistAll = false
                     }
                 }
             }
@@ -2311,7 +2356,7 @@ fun SettingsScreen(
     if (showOwner) OwnerToolsDialog { showOwner = false }
 
     deleting?.let { r ->
-        val next = nextOccurrence(r.timeMillis, Repeat.from(r.repeat), r.timeMillis)
+        val next = nextOccurrence(r.timeMillis, RepeatRule.parse(r.repeat), r.timeMillis)
         val nextText = formatWhen(next)
         val skippedText = stringResource(R.string.skipped_next, nextText)
         AlertDialog(
@@ -2458,6 +2503,11 @@ fun SettingsScreen(
                     }
                 }
             },
+            isPro = isPro,
+            insistAll = insistAll,
+            insistMinutes = insistMinutes,
+            insistMax = insistMax,
+            onLocked = { showPro = true },
         )
     }
 

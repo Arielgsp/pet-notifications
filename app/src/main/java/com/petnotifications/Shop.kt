@@ -15,4 +15,11 @@ object Shop {
 
     /** Accesorios de temporada (gorro navideño, calabacita, casco de calabaza): ni se ofrecen ni se prueban. */
     const val SEASONAL_FOR_SALE = false
+
+    /**
+     * Pack de ropa nueva (Cowork, 18/11: moñito, bufanda, cascabel, vincha, sombrero, gorrito de cumpleaños,
+     * canasta, nube y caja). Para después del lanzamiento; precio y armado a definir con Ariel. Apagado: no
+     * se ve en ningún lado (en versiones de prueba, Herramientas de dueño → "Ver la ropa nueva").
+     */
+    const val CLOTHES_PACK_OUT = false
 }

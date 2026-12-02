@@ -12,6 +12,7 @@ import com.petnotifications.data.AppDatabase
 import com.petnotifications.data.Delivery
 import com.petnotifications.data.Reminder
 import com.petnotifications.data.nextOccurrence
+import com.petnotifications.RepeatRule
 import com.petnotifications.overlay.PetAlert
 import com.petnotifications.overlay.PetOverlayService
 import kotlinx.coroutines.CoroutineScope
@@ -57,6 +58,9 @@ class AlertReceiver : BroadcastReceiver() {
                         if (prefs.petEnabled && Settings.canDrawOverlays(ctx)) PetOverlayService.start(ctx)
                     }
                 }
+                if (intent.action in setOf(ACTION_FIRE, ACTION_SNOOZE_FIRE, ACTION_DONE, ACTION_SNOOZE)) {
+                    runCatching { com.petnotifications.widget.PetWidget.updateAll(ctx) }
+                }
             } finally {
                 pending.finish()
             }
@@ -76,7 +80,7 @@ class AlertReceiver : BroadcastReceiver() {
         deliver(ctx, r.toAlert(ctx, now), scheduledAt = r.timeMillis)
         val repeat = Repeat.from(r.repeat)
         val next = if (repeat == Repeat.NONE) r.copy(fired = true)
-        else r.copy(timeMillis = nextOccurrence(r.timeMillis, repeat, now))
+        else r.copy(timeMillis = nextOccurrence(r.timeMillis, RepeatRule.parse(r.repeat), now))
         dao.update(next)
         AlertScheduler.schedule(ctx, next)
     }

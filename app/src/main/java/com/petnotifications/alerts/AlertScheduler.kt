@@ -28,6 +28,7 @@ object AlertScheduler {
         Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarms(ctx).canScheduleExactAlarms()
 
     fun schedule(ctx: Context, r: Reminder) {
+        com.petnotifications.widget.PetWidget.refresh(ctx)
         if (r.fired) {
             // Solo su alarma: sus pospuestos y repeticiones de "insistir" siguen vigentes.
             alarms(ctx).cancel(fireIntent(ctx, r.id, 0L, snooze = false))
@@ -54,6 +55,7 @@ object AlertScheduler {
 
     /** Borra la alarma del recordatorio y también sus avisos pospuestos (por ejemplo, al borrarlo). */
     fun cancel(ctx: Context, reminderId: Long) {
+        com.petnotifications.widget.PetWidget.refresh(ctx)
         alarms(ctx).cancel(fireIntent(ctx, reminderId, 0L, snooze = false))
         val app = ctx.applicationContext
         CoroutineScope(Dispatchers.IO).launch {
@@ -87,7 +89,7 @@ object AlertScheduler {
             overdue.forEach { r ->
                 val repeat = Repeat.from(r.repeat)
                 val next = if (repeat == Repeat.NONE) r.copy(fired = true)
-                else r.copy(timeMillis = nextOccurrence(r.timeMillis, repeat, now))
+                else r.copy(timeMillis = nextOccurrence(r.timeMillis, com.petnotifications.RepeatRule.parse(r.repeat), now))
                 dao.update(next)
                 schedule(ctx, next)
             }

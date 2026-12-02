@@ -76,19 +76,20 @@ fun ProDialog(onDismiss: () -> Unit) {
                 HorizontalDivider()
                 val yes = stringResource(R.string.pro_yes)
                 val no = stringResource(R.string.pro_no)
-                CompareRow(stringResource(R.string.pro_row_pets), stringResource(R.string.pro_row_pets_free), stringResource(R.string.pro_row_pets_pro))
-                CompareRow(stringResource(R.string.pro_row_reminders), yes, yes)
-                CompareRow(stringResource(R.string.pro_row_pet_life), yes, yes)
-                CompareRow(stringResource(R.string.pro_row_caramel), no, yes)
-                CompareRow(stringResource(R.string.pro_row_insist), stringResource(R.string.pro_row_insist_free), stringResource(R.string.pro_row_insist_pro))
-                CompareRow(stringResource(R.string.pro_row_calendar), no, yes)
-                CompareRow(stringResource(R.string.pro_row_voice), no, yes)
-                CompareRow(stringResource(R.string.pro_row_bedtime), no, yes)
-                CompareRow(stringResource(R.string.pro_row_ghost), yes, yes)
-                CompareRow(stringResource(R.string.pro_row_look), no, yes)
+                // Orden de Cowork (20/11): primero lo que da motivos para pagar; los ajustes chicos, en una línea.
+                CompareRow(stringResource(R.string.pro_row_insist), stringResource(R.string.pro_row_insist_free), stringResource(R.string.pro_row_insist_pro), strong = true)
+                CompareRow(stringResource(R.string.pro_row_calendar), no, yes, strong = true)
+                CompareRow(stringResource(R.string.pro_row_widget), no, yes, strong = true)
+                CompareRow(stringResource(R.string.pro_row_repeats), stringResource(R.string.pro_row_repeats_free), yes, strong = true)
+                CompareRow(stringResource(R.string.pro_row_pets), stringResource(R.string.pro_row_pets_free), stringResource(R.string.pro_row_pets_pro), strong = true)
+                CompareRow(stringResource(R.string.pro_row_more), no, yes)
                 if (com.petnotifications.Shop.COATS_FOR_SALE) {
                     CompareRow(stringResource(R.string.pro_row_coats), stringResource(R.string.pro_row_coats_free), stringResource(R.string.pro_row_coats_pro))
                 }
+                Text(stringResource(R.string.pro_also_free), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 6.dp))
+                CompareRow(stringResource(R.string.pro_row_reminders), yes, yes)
+                CompareRow(stringResource(R.string.pro_row_pet_life), yes, yes)
+                CompareRow(stringResource(R.string.pro_row_ghost), yes, yes)
                 if (!prefs.proPurchased) {
                     Text(
                         stringResource(R.string.pro_one_time),
@@ -121,9 +122,12 @@ fun ProDialog(onDismiss: () -> Unit) {
 }
 
 @Composable
-private fun CompareRow(feature: String, free: String, pro: String) {
+private fun CompareRow(feature: String, free: String, pro: String, strong: Boolean = false) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(feature, Modifier.weight(1.4f).padding(end = 6.dp), style = MaterialTheme.typography.bodySmall)
+        Text(
+            feature, Modifier.weight(1.4f).padding(end = 6.dp), style = MaterialTheme.typography.bodySmall,
+            fontWeight = if (strong) FontWeight.SemiBold else null,
+        )
         Text(free, Modifier.weight(1f).padding(end = 6.dp), style = MaterialTheme.typography.bodySmall)
         Text(pro, Modifier.weight(0.8f), style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold)
     }
@@ -172,6 +176,8 @@ fun TrialEndDialog(prefs: Prefs, onBuy: () -> Unit, onStayFree: () -> Unit) {
         R.string.trial_end_dnd to prefs.usedBedtime(),
         R.string.trial_end_look to prefs.usedLook(),
         R.string.trial_end_insist to prefs.usedInsist(),
+        R.string.trial_end_widget to prefs.usedWidget(),
+        R.string.trial_end_repeats to false,
     )
     AlertDialog(
         onDismissRequest = onStayFree,

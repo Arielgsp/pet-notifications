@@ -7,9 +7,10 @@ import com.petnotifications.data.Completion
 import com.petnotifications.overlay.PetAlert
 
 /**
- * "Insistir hasta Hecho": si el usuario no responde un aviso (Hecho, Posponer, tocar o cerrar el
+ * "Mimu no te deja olvidar": si el usuario no responde un aviso (Hecho, Posponer, tocar o cerrar el
  * globo, descartar la notificación), la mascota vuelve a avisar cada [Prefs.insistMinutes] minutos,
- * hasta [Prefs.insistMax] veces. Cada repetición es un aviso pospuesto guardado en la base (sobrevive
+ * hasta [Prefs.insistMax] veces. Sin Pro, la básica (cada 10 min, 3 veces). Con Pro se elige si va
+ * para todos los avisos ([Prefs.insistAll]) o solo para los recordatorios marcados ([Reminder.insist]). Cada repetición es un aviso pospuesto guardado en la base (sobrevive
  * a reinicios) cuya clave lleva la marca [MARK] y el número de repetición.
  */
 object Insist {
@@ -24,7 +25,10 @@ object Insist {
     suspend fun scheduleNext(ctx: Context, alert: PetAlert) {
         if (alert.source == PetAlert.Source.TEST || alert.source == PetAlert.Source.APP) return
         val prefs = Prefs(ctx)
-        val minutes = prefs.insistMinutes
+        val marked = alert.reminderId?.let { AppDatabase.get(ctx).reminders().get(it)?.insist } == true
+        val forAll = if (prefs.insistAll) prefs.insistMinutes else 0
+        // Un recordatorio marcado insiste siempre; con "No insistir" elegido en Ajustes, cada 10 min.
+        val minutes = if (marked && prefs.isPro && forAll <= 0) prefs.insistMinutes.takeIf { it > 0 } ?: Prefs.FREE_INSIST_MINUTES else forAll
         val n = count(alert.key)
         if (minutes <= 0 || n >= prefs.insistMax) return
         cancel(ctx, alert.key) // nunca más de una repetición pendiente por aviso

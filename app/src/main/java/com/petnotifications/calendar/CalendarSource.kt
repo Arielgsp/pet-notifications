@@ -108,6 +108,28 @@ object CalendarSource {
         return out
     }
 
+    /** Cuántos eventos (sin los de todo el día ni los que guardó la app) empiezan entre [from] y [to]. */
+    fun countBetween(ctx: Context, from: Long, to: Long): Int {
+        if (!hasPermission(ctx)) return 0
+        val own = com.petnotifications.Prefs(ctx).ownCalendarEventIds
+        val uri = CalendarContract.Instances.CONTENT_URI.buildUpon().also {
+            ContentUris.appendId(it, from)
+            ContentUris.appendId(it, to)
+        }.build()
+        var n = 0
+        runCatching {
+            ctx.contentResolver.query(
+                uri, arrayOf(CalendarContract.Instances.BEGIN, CalendarContract.Instances.ALL_DAY, CalendarContract.Instances.EVENT_ID),
+                null, null, null,
+            )?.use { c ->
+                while (c.moveToNext()) {
+                    if (c.getLong(0) in from until to && c.getInt(1) == 0 && c.getLong(2) !in own) n++
+                }
+            }
+        }
+        return n
+    }
+
     /** Momento del próximo aviso (inicio − [leadMinutes]) posterior a [fromExclusive], hasta [toInclusive]. */
     fun nextAlertTime(
         ctx: Context,

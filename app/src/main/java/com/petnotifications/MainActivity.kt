@@ -44,6 +44,9 @@ class MainActivity : ComponentActivity() {
     /** Abrir "Nuestro camino" (desde el festejo de bienvenida del vínculo). */
     private val bondPath = mutableStateOf(false)
 
+    /** Abrir la pantalla de Pro (desde el widget, en el plan gratis). */
+    private val showPro = mutableStateOf(false)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         ProBilling.refresh(this)
@@ -110,6 +113,8 @@ class MainActivity : ComponentActivity() {
                         onShowTutorial = { tutorial = true },
                         openBondPath = bondPath.value,
                         onBondPathShown = { bondPath.value = false },
+                        openPro = showPro.value,
+                        onProShown = { showPro.value = false },
                     ) }
                     if (bootMissed) {
                         val close = { prefs.sp.edit().putBoolean(BootWatch.KEY_MISSED, false).apply() }
@@ -141,6 +146,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onPause() {
         PetOverlayService.appVisible = false
+        // Lo que se cambió en la app (recordatorios, mascota, ropa) se ve en el widget al volver al inicio.
+        com.petnotifications.widget.PetWidget.refresh(this)
         super.onPause()
     }
 
@@ -153,6 +160,7 @@ class MainActivity : ComponentActivity() {
         if (intent?.getBooleanExtra(PetOverlayService.EXTRA_SHOW_MISSED, false) == true) showMissed.value = true
         if (intent?.getBooleanExtra(PetOverlayService.EXTRA_NEW_REMINDER, false) == true) newReminder.value = true
         if (intent?.getBooleanExtra(PetOverlayService.EXTRA_BOND_PATH, false) == true) bondPath.value = true
+        if (intent?.getBooleanExtra(com.petnotifications.widget.PetWidget.EXTRA_SHOW_PRO, false) == true) showPro.value = true
         val id = intent?.getLongExtra(PetOverlayService.EXTRA_REMINDER_ID, -1L) ?: -1L
         if (id >= 0) {
             openReminderId.value = id

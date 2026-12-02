@@ -90,6 +90,19 @@
             android:name=".alerts.AlertReceiver"
             android:exported="false" />
 
+        <!-- Widget de la pantalla de inicio (Pro): la mascota y los próximos avisos. -->
+        <receiver
+            android:name=".widget.PetWidget"
+            android:exported="false"
+            android:label="@string/widget_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/pet_widget_info" />
+        </receiver>
+
         <!-- Reprograma los avisos de calendario cuando cambia un evento, sin la app abierta. -->
         <service
             android:name=".alerts.CalendarAlarms$CalendarChangeJob"

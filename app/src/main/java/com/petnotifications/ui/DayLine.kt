@@ -9,9 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -28,6 +26,7 @@ import androidx.compose.material.icons.outlined.Cake
 import androidx.compose.material.icons.outlined.Call
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Egg
 import androidx.compose.material.icons.outlined.Groups
@@ -191,8 +190,13 @@ internal fun DayLine(
     onOpen: (LineItem) -> Unit,
     onDone: (LineItem) -> Unit,
     onMove: (LineItem, Long) -> Unit,
+    /** Oferta de Pro en la primera tarjeta "Se te pasó" (plan gratis): texto, tocarla y cerrarla. */
+    offer: String? = null,
+    onOffer: () -> Unit = {},
+    onCloseOffer: () -> Unit = {},
 ) {
     val states = dayStates(items, now, isToday)
+    val offerAt = if (offer != null) states.indexOf(DayState.MISSED) else -1
     val marker = if (isToday) nowIndex(items, now) else -1
     val total = items.size + if (isToday) 1 else 0
     Column(Modifier.fillMaxWidth()) {
@@ -202,10 +206,37 @@ internal fun DayLine(
                 NowRow(now, petHead, timeText, row == 0, row == total - 1)
                 row++
             }
-            ItemLine(item, states[i], now, timeText, row == 0, row == total - 1, onOpen, onDone, onMove)
+            ItemLine(item, states[i], now, timeText, row == 0, row == total - 1, onOpen, onDone, onMove, if (i == offerAt) offer else null, onOffer, onCloseOffer)
             row++
         }
         if (marker == items.size) NowRow(now, petHead, timeText, row == 0, row == total - 1)
+    }
+}
+
+/**
+ * Una línea chica que ofrece Pro en contexto (pedido de Cowork, 20/11): "PRO", el texto y una cruz para
+ * cerrarla. Tocarla abre los planes.
+ */
+@Composable
+internal fun OfferLine(text: String, onOpen: () -> Unit, onClose: () -> Unit, modifier: Modifier = Modifier) {
+    val c = Pet.colors
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(c.blushSoft).clickable(onClick = onOpen)
+            .padding(start = 10.dp, top = 2.dp, bottom = 2.dp),
+    ) {
+        ProTag()
+        Text(
+            text, fontSize = 13.sp, lineHeight = 17.sp, fontWeight = FontWeight(700), color = c.ink,
+            modifier = Modifier.weight(1f).padding(horizontal = 8.dp, vertical = 6.dp),
+        )
+        val close = stringResource(R.string.offer_close)
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier.size(40.dp).clip(CircleShape).clickable(onClick = onClose).semantics { contentDescription = close },
+        ) {
+            Icon(Icons.Outlined.Close, contentDescription = null, tint = c.inkMuted, modifier = Modifier.size(18.dp))
+        }
     }
 }
 
@@ -221,23 +252,21 @@ private fun LineRow(
     content: @Composable () -> Unit,
 ) {
     val line = Pet.colors.line
-    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
+    // La línea se dibuja en la fila entera (no con IntrinsicSize: los botones que pasan a otro renglón se
+    // medían de menos y lo último de la tarjeta quedaba cortado).
+    Row(
+        Modifier.fillMaxWidth().drawBehind {
+            val x = HOUR_WIDTH.toPx() + RAIL_WIDTH.toPx() / 2
+            val y = dotY.toPx() + 6.dp.toPx()
+            drawLine(line, Offset(x, if (first) y else 0f), Offset(x, if (last) y else size.height), 2.dp.toPx())
+        },
+    ) {
         Box(Modifier.width(HOUR_WIDTH).padding(top = (dotY - 3.dp).coerceAtLeast(0.dp))) {
             if (hour != null) {
                 Text(hour, fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight(800), color = hourColor, maxLines = 1, softWrap = false)
             }
         }
-        Box(
-            Modifier
-                .width(RAIL_WIDTH)
-                .fillMaxHeight()
-                .drawBehind {
-                    val x = size.width / 2
-                    val y = dotY.toPx() + 6.dp.toPx()
-                    drawLine(line, Offset(x, if (first) y else 0f), Offset(x, if (last) y else size.height), 2.dp.toPx())
-                },
-            contentAlignment = Alignment.TopCenter,
-        ) { Box(Modifier.padding(top = dotY)) { dot() } }
+        Box(Modifier.width(RAIL_WIDTH), contentAlignment = Alignment.TopCenter) { Box(Modifier.padding(top = dotY)) { dot() } }
         Box(Modifier.weight(1f).padding(bottom = 10.dp)) { content() }
     }
 }
@@ -329,6 +358,9 @@ private fun ItemLine(
     onOpen: (LineItem) -> Unit,
     onDone: (LineItem) -> Unit,
     onMove: (LineItem, Long) -> Unit,
+    offer: String? = null,
+    onOffer: () -> Unit = {},
+    onCloseOffer: () -> Unit = {},
 ) {
     val c = Pet.colors
     val hour = timeText(item.at)
@@ -386,6 +418,7 @@ private fun ItemLine(
                             PillButton(stringResource(R.string.tomorrow), filled = false) { onMove(item, tomorrow) }
                         }
                     }
+                    if (offer != null) OfferLine(offer, onOffer, onCloseOffer, Modifier.padding(bottom = 6.dp))
                 }
             }
         }

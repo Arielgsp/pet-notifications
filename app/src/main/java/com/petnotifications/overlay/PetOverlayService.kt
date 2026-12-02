@@ -902,11 +902,12 @@ class PetOverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeL
      * Arrastrar = mover; tirón rápido = gesto; toques = gestos; mantener apretado = abrir la app.
      *
      * Para que el tirón no mueva a la mascota sin frenar el arrastre:
-     * - movimiento lento: es un arrastre y la mascota sigue al dedo casi enseguida ([DRAG_DECIDE_MS]);
-     * - movimiento rápido: la mascota apenas se inclina hacia ese lado ([FLICK_LEAN] del recorrido,
-     *   hasta [FLICK_LEAN_MAX_DP]) y, al soltar, vuelve suave a su lugar y hace la acción;
-     * - rápido pero sigue apoyado pasado [FLICK_MAX_MS]: arrastre, y la mascota alcanza al dedo con un
-     *   deslizamiento suave en vez de un salto.
+     * - movimiento lento: es un arrastre y la mascota sigue al dedo apenas pasa el umbral del toque;
+     * - movimiento rápido: la mascota se inclina hacia ese lado ([FLICK_LEAN] del recorrido, hasta
+     *   [FLICK_LEAN_MAX_DP]) y, si se suelta antes de [FLICK_MAX_MS], vuelve suave a su lugar y hace la acción;
+     * - rápido pero sigue apoyado: en cuanto el dedo frena (o pasado [DRAG_LATE_MS]) es un arrastre. Desde
+     *   ese momento la mascota se mueve igual que el dedo y la distancia que le faltaba se cierra en
+     *   [CATCH_UP_MS], sin salto y sin quedarse atrás. Soltar rápido pasado [FLICK_MAX_MS] es un scroll: nada.
      */
     private inner class PetTouchListener : View.OnTouchListener {
         private var downX = 0f
@@ -921,11 +922,17 @@ class PetOverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeL
         /** Desplazamiento que se le está aplicando a la mascota (px), respecto de donde empezó el toque. */
         private var curX = 0f
         private var curY = 0f
-        /** Recién empezó el arrastre después de un movimiento rápido: la mascota alcanza al dedo de a poco. */
-        private var catchingUp = false
+        /** Al empezar el arrastre: distancia (px) entre la mascota y el dedo, que se cierra de a poco. */
+        private var gapX = 0f
+        private var gapY = 0f
+        /** Parte de esa distancia que todavía falta cerrar (1 → 0). */
+        private var gapLeft = 0f
+        private var lastDx = 0f
+        private var lastDy = 0f
+        private var catchUp: android.animation.ValueAnimator? = null
         /** El dedo arrancó después de una pausa con la mascota apretada: es un arrastre, a cualquier velocidad. */
         private var movedLate = false
-        /** Rápido y largo: es un scroll que empezó sobre la mascota, no la mueve ni dispara ningún tirón. */
+        /** Rápido y pasado [FLICK_MAX_MS]: ya no es un tirón (si se suelta así, era un scroll). */
         private var scrolled = false
         private var settle: android.animation.ValueAnimator? = null
         private var view: View? = null
@@ -966,6 +973,32 @@ class PetOverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeL
             }
         }
 
+        private fun follow() = place(lastDx - gapX * gapLeft, lastDy - gapY * gapLeft)
+
+        /** Empieza el arrastre: la mascota acompaña al dedo y alcanza la distancia que le falta en [CATCH_UP_MS]. */
+        private fun startDrag(dx: Float, dy: Float) {
+            dragging = true
+            lastDx = dx
+            lastDy = dy
+            gapX = dx - curX
+            gapY = dy - curY
+            if (hypot(gapX, gapY) < 1f) {
+                gapLeft = 0f
+                follow()
+                return
+            }
+            gapLeft = 1f
+            catchUp = android.animation.ValueAnimator.ofFloat(1f, 0f).apply {
+                duration = CATCH_UP_MS
+                interpolator = android.view.animation.DecelerateInterpolator()
+                addUpdateListener {
+                    gapLeft = it.animatedValue as Float
+                    if (dragging) follow()
+                }
+                start()
+            }
+        }
+
         private val slop = ViewConfiguration.get(this@PetOverlayService).scaledTouchSlop
         private val longPress = Runnable {
             longFired = true
@@ -979,6 +1012,7 @@ class PetOverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeL
             when (e.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
                     settle?.cancel()
+                    catchUp?.cancel()
                     touching = true
                     lastActivity = System.currentTimeMillis()
                     downX = e.rawX
@@ -989,7 +1023,7 @@ class PetOverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeL
                     curY = 0f
                     dragging = false
                     moved = false
-                    catchingUp = false
+                    gapLeft = 0f
                     movedLate = false
                     scrolled = false
                     longFired = false
@@ -1010,27 +1044,22 @@ class PetOverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeL
                         val elapsed = e.eventTime - e.downTime
                         // Velocidad promedio desde que apoyó el dedo: la instantánea baila y confunde un scroll con un arrastre.
                         val average = hypot(dx, dy) / resources.displayMetrics.density / elapsed.coerceAtLeast(1L) * 1000f
-                        val slow = elapsed >= DRAG_DECIDE_MS && average < FLICK_MIN_SPEED_DP
-                        if (!scrolled && (slow || movedLate)) {
-                            dragging = true
-                            catchingUp = true
+                        val slow = average < FLICK_MIN_SPEED_DP
+                        if (elapsed >= FLICK_MAX_MS) scrolled = true
+                        // Rápido, pero el dedo sigue apoyado y frenó (está apuntando adónde llevarla) o ya
+                        // pasó un rato: también es un arrastre.
+                        val aimed = scrolled && (speedDp() < FLICK_MIN_SPEED_DP || elapsed >= DRAG_LATE_MS)
+                        if (slow || movedLate || aimed) {
+                            startDrag(dx, dy)
                         } else {
-                            if (elapsed >= FLICK_MAX_MS) scrolled = true
-                            // Todavía puede ser un tirón: solo se inclina un poquito hacia ese lado.
+                            // Todavía puede ser un tirón: se inclina hacia ese lado.
                             val max = dp(FLICK_LEAN_MAX_DP).toFloat()
                             place((dx * FLICK_LEAN).coerceIn(-max, max), (dy * FLICK_LEAN).coerceIn(-max, max))
                         }
-                    }
-                    if (dragging) {
-                        if (catchingUp) {
-                            // Alcanza al dedo en unos pocos cuadros, sin salto.
-                            val nx = curX + (dx - curX) * CATCH_UP
-                            val ny = curY + (dy - curY) * CATCH_UP
-                            if (hypot(dx - nx, dy - ny) < dp(2)) catchingUp = false
-                            place(if (catchingUp) nx else dx, if (catchingUp) ny else dy)
-                        } else {
-                            place(dx, dy)
-                        }
+                    } else if (dragging) {
+                        lastDx = dx
+                        lastDy = dy
+                        follow()
                     }
                 }
                 MotionEvent.ACTION_UP -> {
@@ -1045,6 +1074,11 @@ class PetOverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeL
                         settleBack()
                         if (flick) onFlick(dx, dy)
                     } else if (dragging) {
+                        catchUp?.cancel()
+                        if (gapLeft > 0f) {
+                            gapLeft = 0f
+                            place(dx, dy)
+                        }
                         wake()
                         savePosition()
                     } else if (!longFired) {
@@ -1059,6 +1093,7 @@ class PetOverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeL
                     main.removeCallbacks(longPress)
                     velocity?.clear()
                     // Si el sistema corta un arrastre, la mascota se queda donde iba: se guarda para que no salte después.
+                    catchUp?.cancel()
                     if (dragging) savePosition() else settleBack()
                     touching = false
                 }
@@ -1808,6 +1843,7 @@ class PetOverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeL
                 AlertScheduler.cancel(this, id)
                 scope.launch(Dispatchers.IO) {
                     dao.delete(id)
+                    com.petnotifications.widget.PetWidget.refresh(this@PetOverlayService)
                     com.petnotifications.calendar.CalendarSave.delete(this@PetOverlayService, id)
                 }
                 toast(getString(R.string.toast_deleted))
@@ -1974,13 +2010,13 @@ class PetOverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeL
          * movió al menos [FLICK_MIN_DP]. Si el dedo sigue apoyado pasado ese tiempo, es un arrastre.
          */
         private const val FLICK_MAX_MS = 200L
-        /** Pasado este tiempo, un movimiento lento ya se toma como arrastre. */
-        private const val DRAG_DECIDE_MS = 120L
+        /** Rápido y todavía apoyado: pasado este tiempo es un arrastre aunque el dedo no frene. */
+        private const val DRAG_LATE_MS = 320L
         /** Cuánto se inclina la mascota durante un posible tirón (parte del recorrido del dedo, con tope). */
-        private const val FLICK_LEAN = 0.25f
-        private const val FLICK_LEAN_MAX_DP = 10
-        /** Qué parte de la distancia al dedo recupera en cada movimiento al empezar un arrastre rápido. */
-        private const val CATCH_UP = 0.35f
+        private const val FLICK_LEAN = 0.35f
+        private const val FLICK_LEAN_MAX_DP = 16
+        /** Lo que tarda la mascota en alcanzar al dedo al empezar un arrastre. */
+        private const val CATCH_UP_MS = 140L
         private const val SETTLE_MS = 180L
         private const val FLICK_MIN_SPEED_DP = 500f
         private const val FLICK_MIN_DP = 16

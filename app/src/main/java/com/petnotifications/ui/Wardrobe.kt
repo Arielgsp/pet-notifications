@@ -153,7 +153,8 @@ private val HEAD_ORDER = listOf(Accessory.XMAS_HAT, Accessory.PUMPKIN, Accessory
 
 /** Los accesorios de [slot] que se muestran, de [available], en el orden de la hoja. */
 fun dressItems(slot: Slot, available: List<Accessory>): List<Accessory> =
-    available.filter { it.slot == slot }.sortedBy { HEAD_ORDER.indexOf(it) }
+    // Lo de cabeza en el orden de siempre; lo que no está en esa lista (la ropa nueva), después, en el orden del enum.
+    available.filter { it.slot == slot }.sortedBy { a -> HEAD_ORDER.indexOf(a).takeIf { it >= 0 } ?: (HEAD_ORDER.size + a.ordinal) }
 
 /**
  * Hoja Vestir: sobre la pantalla Mascota, con la mascota visible arriba. Chips Cabeza · Cuello · Camita para
@@ -327,6 +328,11 @@ private val icons: Map<Accessory, List<Pair<androidx.compose.ui.graphics.Path, C
 internal fun AccessoryIcon(a: Accessory, modifier: Modifier) {
     val ink = Color(0xFF4A3228)
     Canvas(modifier) {
+        // La ropa nueva no tiene ícono de la maqueta: va su dibujo, encuadrado.
+        if (a !in icons) {
+            com.petnotifications.overlay.OutfitArt.icon(this, a)
+            return@Canvas
+        }
         val k = minOf(size.width / 46f, size.height / 38f)
         scale(k, k, pivot = androidx.compose.ui.geometry.Offset.Zero) {
             if (a == Accessory.CROWN) {

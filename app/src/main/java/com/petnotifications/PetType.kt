@@ -76,10 +76,15 @@ enum class TapAction(@StringRes val labelRes: Int, @StringRes val descriptionRes
     }
 }
 
+/** Tipo de repetición. Los tres últimos son de Pro y llevan un dato: ver [RepeatRule]. */
 enum class Repeat(@StringRes val labelRes: Int) {
-    NONE(R.string.repeat_none), DAILY(R.string.repeat_daily), WEEKLY(R.string.repeat_weekly);
+    NONE(R.string.repeat_none), DAILY(R.string.repeat_daily), WEEKLY(R.string.repeat_weekly),
+    DAYS(R.string.repeat_days), EVERY(R.string.repeat_every), MONTHLY(R.string.repeat_monthly);
+
+    /** Repeticiones avanzadas (Pro). */
+    val advanced get() = ordinal >= DAYS.ordinal
 
     companion object {
-        fun from(name: String?) = entries.firstOrNull { it.name == name } ?: NONE
+        fun from(name: String?) = name?.substringBefore(':').let { n -> entries.firstOrNull { it.name == n } } ?: NONE
     }
 }

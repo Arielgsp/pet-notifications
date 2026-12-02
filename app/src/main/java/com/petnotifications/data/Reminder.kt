@@ -14,6 +14,7 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.room.Update
 import com.petnotifications.Repeat
+import com.petnotifications.RepeatRule
 import kotlinx.coroutines.flow.Flow
 import java.time.Instant
 import java.time.ZoneId
@@ -29,6 +30,8 @@ data class Reminder(
     val fired: Boolean = false,
     /** Sin interrumpir: no aparece en pantalla, la mascota deja una carta sin interrumpir a sus pies. */
     @ColumnInfo(defaultValue = "0") val quiet: Boolean = false,
+    /** "Insistir hasta que lo vea" (Pro): insiste aunque la insistencia no esté activada para todos. */
+    @ColumnInfo(defaultValue = "0") val insist: Boolean = false,
 )
 
 /**
@@ -154,7 +157,7 @@ interface ReminderDao {
     suspend fun delete(id: Long)
 }
 
-@Database(entities = [Reminder::class, Snooze::class, Delivery::class, Completion::class], version = 5, exportSchema = false)
+@Database(entities = [Reminder::class, Snooze::class, Delivery::class, Completion::class], version = 6, exportSchema = false)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun reminders(): ReminderDao
     abstract fun snoozes(): SnoozeDao
@@ -166,7 +169,7 @@ abstract class AppDatabase : RoomDatabase() {
 
         fun get(context: Context): AppDatabase = instance ?: synchronized(this) {
             instance ?: Room.databaseBuilder(context.applicationContext, AppDatabase::class.java, "pets.db")
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
                 .build().also { instance = it }
         }
 
@@ -200,6 +203,13 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        /** v6: "Insistir hasta que lo vea" en cada recordatorio. */
+        private val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `reminders` ADD COLUMN `insist` INTEGER NOT NULL DEFAULT 0")
+            }
+        }
+
         /** v3: registro de entregas para el diagnóstico. */
         private val MIGRATION_2_3 = object : Migration(2, 3) {
             override fun migrate(db: SupportSQLiteDatabase) {
@@ -214,11 +224,18 @@ abstract class AppDatabase : RoomDatabase() {
 }
 
 /** Próxima ocurrencia estrictamente posterior a [now] de un recordatorio que se repite. */
-fun nextOccurrence(timeMillis: Long, repeat: Repeat, now: Long, zone: ZoneId = ZoneId.systemDefault()): Long {
-    if (repeat == Repeat.NONE) return timeMillis
+fun nextOccurrence(timeMillis: Long, repeat: Repeat, now: Long, zone: ZoneId = ZoneId.systemDefault()): Long =
+    nextOccurrence(timeMillis, RepeatRule.of(repeat), now, zone)
+
+fun nextOccurrence(timeMillis: Long, rule: RepeatRule, now: Long, zone: ZoneId = ZoneId.systemDefault()): Long {
+    if (!rule.repeats) return timeMillis
     var t = Instant.ofEpochMilli(timeMillis).atZone(zone)
-    while (t.toInstant().toEpochMilli() <= now) {
-        t = if (repeat == Repeat.DAILY) t.plusDays(1) else t.plusWeeks(1)
-    }
+    while (t.toInstant().toEpochMilli() <= now) t = rule.next(t)
     return t.toInstant().toEpochMilli()
 }
+
+/** Primera vez que le toca a un recordatorio desde [timeMillis] (los de días sueltos o fin de mes se acomodan). */
+fun firstOccurrence(timeMillis: Long, rule: RepeatRule, zone: ZoneId = ZoneId.systemDefault()): Long =
+    if (!rule.repeats) timeMillis else rule.first(Instant.ofEpochMilli(timeMillis).atZone(zone)).toInstant().toEpochMilli()
+
+val Reminder.rule: RepeatRule get() = RepeatRule.parse(repeat)

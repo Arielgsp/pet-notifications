@@ -99,6 +99,15 @@ fun OwnerToolsDialog(onDismiss: () -> Unit) {
                     SoftChip(stringResource(R.string.owner_gift)) { Outfit.ownerGive(ctx, com.petnotifications.Accessory.XMAS_HAT) }
                     OutlineChip(stringResource(R.string.owner_gift_clear)) { Outfit.ownerClearGifts(ctx) }
                 }
+                // La ropa nueva, escondida hasta que salga el pack (Shop.CLOTHES_PACK_OUT).
+                var clothes by remember { mutableStateOf(Outfit.clothesUnlocked(ctx)) }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.owner_clothes), fontSize = 13.sp, color = c.ink, modifier = Modifier.weight(1f))
+                    Switch(checked = clothes, onCheckedChange = {
+                        clothes = it
+                        Outfit.setOwnerClothes(ctx, it)
+                    })
+                }
                 // La tienda de accesorios y pelajes, solo si algo está a la venta (Shop).
                 if (com.petnotifications.Shop.SEASONAL_FOR_SALE || com.petnotifications.Shop.COATS_FOR_SALE) {
                 HorizontalDivider(color = c.line, modifier = Modifier.padding(vertical = 6.dp))

@@ -432,7 +432,11 @@ object PetModel {
         val vf = viewFrame(pet.name, view)
         if (vf.shape != LIE) return
         val a = anchors(pet.name, LIE, vf.th, vf.head) ?: return
-        inFrame(ds, pet.name) { OutfitArt.bed(this, a.bedCx(), a.bedRx()) }
+        val bed = outfit.bed
+        inFrame(ds, pet.name) {
+            if (bed == com.petnotifications.Accessory.BED) OutfitArt.bed(this, a.bedCx(), a.bedRx())
+            else OutfitArt.bedArt(this, bed, a.bedCx(), a.bedRx(), side = abs(a.bodySin) > abs(a.facing))
+        }
     }
 
     /**
@@ -527,8 +531,9 @@ object PetModel {
                 val refY = if (side) sheet.sy else sheet.fy
                 val x = if (fixedSide) refX else (b.hx + b.bx) / 2
                 val y = if (fixedSide) refY else b.hy
-                if (outfit.neck == com.petnotifications.Accessory.TAG) OutfitArt.tag(this, pet, x, y, refX, refY, b.facing, b.bodySin)
-                else OutfitArt.scarf(this, pet, x, y, refX, refY, b.facing, b.bodySin)
+                val neck = outfit.neck ?: return@inFrame
+                if (neck == com.petnotifications.Accessory.TAG) OutfitArt.tag(this, pet, x, y, refX, refY, b.facing, b.bodySin)
+                else OutfitArt.neck(this, pet, neck, x, y, refX, refY, b.facing, b.bodySin)
             }
             val onHead = outfit.head
             if (onHead != null && headVisible(onHead, asleep)) {

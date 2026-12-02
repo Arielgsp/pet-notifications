@@ -49,3 +49,24 @@ Es un ítem aparte de la calabacita, no la reemplaza. El archivo es `casco_calab
 - **Cómo se recorta:** con `clipPath`, no con `mask`, para que se pueda pasar a VectorDrawable. El recorte es un rectángulo antihorario más los agujeros en sentido horario, con regla nonzero: en Android va como `<clip-path>` dentro de un `<group>`. Cada archivo tiene su propio id (`casco-<especie>-<vista>`).
 - **Al girar:** los agujeros están fijos para frente y perfil. Para los ángulos intermedios del modelo que gira, usá el más cercano o mové los agujeros junto con la cara.
 - **Para dormir:** no se ve.
+
+## Accesorios nuevos (18/11/2026)
+
+Nueve ítems más para el pack de ropa, con el mismo lienzo y las mismas reglas de arriba. Si los SVG todavía no están en las carpetas, vienen en `mimupet-cowork/para-code/ropa-nueva-11-especies.zip`.
+
+| Lugar | Ítems | Dónde |
+| --- | --- | --- |
+| Cuello | monito, bufanda, cascabel | `<especie>/frente/` y `<especie>/perfil/` |
+| Cabeza | vincha, sombrero, cumple | `<especie>/frente/` y `<especie>/perfil/` |
+| Cama | canasta, nube, caja | `<ítem>-frente.svg` y `<ítem>-perfil.svg` en esta carpeta, iguales para todas |
+
+- **Cuello.** La banda sigue el anclaje de cuello. El moño del monito y el cascabel van con escala pareja (la vertical del anclaje) en el punto que les toca, para que no se deformen en pollito, búho y león de perfil.
+- **Cabeza.** Siguen el anclaje de cabeza. De perfil, la vincha y el sombrero tienen dibujo propio; el gorrito de cumpleaños es el de frente corrido.
+- **Vaca, pato y pollito.** Valen los mismos reemplazos: con cuello no va la campana ni el moñito; con cabeza no va la cáscara.
+- **Vistas previas:** `vista-previa-nuevos-frente.png` y `vista-previa-nuevos-perfil.png`.
+
+- **Dibujos propios por especie (la vincha y el sombrero de la rana).** En estos casos el dibujo no es el del perro adaptado con el anclaje, sino uno hecho para esa especie. Se usan igual que el resto: cada archivo ya viene en su posición final.
+  - Vincha en gato, chancho y búho: la banda va solo entre las orejas (o penachos) y el moño al centro, para no taparlas. De perfil, en gato y búho se ve solo el moño entre las orejas; en chancho, la banda pasa por delante de la oreja.
+  - Vincha en pato: el moño va del lado izquierdo para no chocar con el copete; de perfil, la banda queda detrás del copete.
+  - Vincha en rana: un moño entre los ojos.
+  - Sombrero en rana: más grande, apoyado sobre los dos ojos.

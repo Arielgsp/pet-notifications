@@ -43,6 +43,24 @@ internal object OutfitArt {
         Accessory.CROWN to "corona_flores",
         Accessory.PUMPKIN to "calabacita",
         Accessory.PUMPKIN_HELMET to "casco_calabaza",
+        Accessory.HEADBAND to "vincha",
+        Accessory.SUN_HAT to "sombrero",
+        Accessory.PARTY_HAT to "cumple",
+    )
+
+    /** Lo del cuello que tiene dibujo de Cowork (la chapita se dibuja aparte, ver [tag]). */
+    private val neckFiles = mapOf(
+        Accessory.SCARF to "panuelo",
+        Accessory.BOW to "monito",
+        Accessory.WOOL_SCARF to "bufanda",
+        Accessory.BELL to "cascabel",
+    )
+
+    /** Camas de la ropa nueva: un mismo dibujo para todas las especies (la camita verde se dibuja aparte, ver [bed]). */
+    private val bedFiles = mapOf(
+        Accessory.BASKET to "canasta",
+        Accessory.CLOUD_BED to "nube",
+        Accessory.BOX_BED to "caja",
     )
 
     /** Margen arriba del lienzo: lo que se pasa se recorta, así que el accesorio se achata desde su base. */
@@ -95,13 +113,15 @@ internal object OutfitArt {
     }
 
     /**
-     * Pañuelo de [pet]: de frente, de perfil (espejado si mira a la izquierda) o solo el nudo. El punto
-     * (refX, refY) de la lámina va a ([x], [y]). [c] y [s]: coseno y seno del giro del cuerpo.
+     * Lo del cuello de [pet] ([a]: pañuelo, moñito, bufanda o cascabel): de frente, de perfil (espejado si mira
+     * a la izquierda) o, de espaldas, solo el nudo del pañuelo. El punto (refX, refY) de la lámina va a ([x], [y]).
+     * [c] y [s]: coseno y seno del giro del cuerpo.
      */
-    fun scarf(ds: DrawScope, pet: String, x: Double, y: Double, refX: Double, refY: Double, c: Double, s: Double) = with(ds) {
+    fun neck(ds: DrawScope, pet: String, a: Accessory, x: Double, y: Double, refX: Double, refY: Double, c: Double, s: Double) = with(ds) {
         val side = abs(s) > abs(c)
         val view = if (side) "perfil" else if (c < 0) "espalda" else "frente"
-        val art = OutfitArtData.get(pet, "panuelo", view) ?: return@with
+        val file = neckFiles[a] ?: return@with
+        val art = OutfitArtData.get(pet, file, view) ?: return@with
         translate(x.toFloat(), y.toFloat()) {
             scale(if (side && s < 0) -1f else 1f, 1f, pivot = Offset.Zero) {
                 translate(-refX.toFloat(), -refY.toFloat()) { paint(art.ops, 1f) }
@@ -212,6 +232,34 @@ internal object OutfitArt {
         drawCircle(BALL_CREAM.copy(alpha = 0.8f), r * 0.18f, Offset(cx - r * 0.37f, cy - r * 0.47f))
     }
 
+    /**
+     * Cama de la ropa nueva ([a]), detrás de todo: el dibujo de Cowork (de 14 a 186 de ancho, como la camita),
+     * estirado al largo de la mascota echada ([cx], [rx]) y a la altura de la camita.
+     */
+    fun bedArt(ds: DrawScope, a: Accessory, cx: Double, rx: Double, side: Boolean) = with(ds) {
+        val file = bedFiles[a] ?: return@with
+        val art = OutfitArtData.get("BED", file, if (side) "perfil" else "frente") ?: return@with
+        translate(cx.toFloat() - 100f, BED_Y - BED_ART_Y) {
+            scale((rx / BED_ART_RX).toFloat(), 1f, pivot = Offset(100f, 0f)) { paint(art.ops, 1f) }
+        }
+    }
+
+    /** Ícono del vestidor para lo que no tiene uno propio: el dibujo del perro de frente, encuadrado. */
+    fun icon(ds: DrawScope, a: Accessory) = with(ds) {
+        val art = when (a) {
+            in bedFiles -> OutfitArtData.get("BED", bedFiles.getValue(a), "frente")
+            in neckFiles -> OutfitArtData.get("DOG", neckFiles.getValue(a), "frente")
+            else -> headFiles[a]?.let { OutfitArtData.get("DOG", it, "frente") }
+        } ?: return@with
+        val b = art.ops.map { it.path.getBounds() }.reduce { acc, r -> acc.copy(minOf(acc.left, r.left), minOf(acc.top, r.top), maxOf(acc.right, r.right), maxOf(acc.bottom, r.bottom)) }
+        val k = minOf(size.width / (b.width + 6f), size.height / (b.height + 6f))
+        translate(size.width / 2, size.height / 2) {
+            scale(k, k, pivot = Offset.Zero) {
+                translate(-b.center.x, -b.center.y) { paint(art.ops, k) }
+            }
+        }
+    }
+
     /** Camita, detrás de todo: base verde, almohadón crema y la sombra del borde. */
     fun bed(ds: DrawScope, cx: Double, rx: Double) = with(ds) {
         val x = cx.toFloat()
@@ -239,6 +287,9 @@ internal object OutfitArt {
     private val BED_SHADE = Color(0xFF74A886)
     private val BED_CREAM = Color(0xFFFFF4E2)
     private const val BED_Y = 216f
+    /** La camita de Cowork (camita-frente.svg) está centrada en y = 222 y mide 86 de radio: las camas nuevas, igual. */
+    private const val BED_ART_Y = 222f
+    private const val BED_ART_RX = 86.0
 
     private val TAG_CORD = Color(0xFFC98A55)
     private val TAG_GOLD = Color(0xFFF7C873)

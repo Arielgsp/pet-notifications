@@ -40,6 +40,8 @@ enum class Accessory(
     val reward: Bond.Reward? = null,
     val productId: String? = null,
     val season: Season? = null,
+    /** Del pack de ropa nueva (ver [Shop.CLOTHES_PACK_OUT]). */
+    val pack: Boolean = false,
 ) {
     SCARF(Slot.NECK, R.string.acc_scarf, reward = Bond.Reward.SCARF),
     TAG(Slot.NECK, R.string.acc_tag, reward = Bond.Reward.TAG),
@@ -49,7 +51,16 @@ enum class Accessory(
     HAT(Slot.HEAD, R.string.acc_hat, reward = Bond.Reward.HAT),
     BED(Slot.BED, R.string.acc_bed, reward = Bond.Reward.BED),
     BALL(Slot.TOY, R.string.acc_ball, reward = Bond.Reward.BALL),
-    CROWN(Slot.HEAD, R.string.acc_crown, reward = Bond.Reward.CROWN);
+    CROWN(Slot.HEAD, R.string.acc_crown, reward = Bond.Reward.CROWN),
+    BOW(Slot.NECK, R.string.acc_bow, pack = true),
+    WOOL_SCARF(Slot.NECK, R.string.acc_wool_scarf, pack = true),
+    BELL(Slot.NECK, R.string.acc_bell, pack = true),
+    HEADBAND(Slot.HEAD, R.string.acc_headband, pack = true),
+    SUN_HAT(Slot.HEAD, R.string.acc_sun_hat, pack = true),
+    PARTY_HAT(Slot.HEAD, R.string.acc_party_hat, pack = true),
+    BASKET(Slot.BED, R.string.acc_basket, pack = true),
+    CLOUD_BED(Slot.BED, R.string.acc_cloud_bed, pack = true),
+    BOX_BED(Slot.BED, R.string.acc_box_bed, pack = true);
 
     /** Corazones con los que se gana en el camino (0 = se compra). */
     val at: Int get() = reward?.at ?: 0
@@ -206,8 +217,19 @@ data class Outfit(val head: Accessory? = null, val neck: Accessory? = null, val 
         fun onSale(ctx: Context, a: Accessory) = Shop.SEASONAL_FOR_SALE && a.forSale && (a.season?.isOn() != false || ownerAllSeasons(ctx))
 
         /** Lo tiene: ganado con el camino o comprado. */
-        fun owns(ctx: Context, a: Accessory, hearts: Int = Bond.hearts(ctx), bought: Set<Accessory> = bought(ctx)) =
-            if (a.forSale) a in bought else a.at <= hearts
+        fun owns(ctx: Context, a: Accessory, hearts: Int = Bond.hearts(ctx), bought: Set<Accessory> = bought(ctx)) = when {
+            a.pack -> clothesUnlocked(ctx)
+            a.forSale -> a in bought
+            else -> a.at <= hearts
+        }
+
+        /** Herramientas de dueño: ver la ropa nueva, que todavía no sale (Shop.CLOTHES_PACK_OUT). */
+        const val KEY_OWNER_CLOTHES = Bond.KEY_PREFIX + "owner_clothes"
+
+        fun setOwnerClothes(ctx: Context, on: Boolean) = Prefs(ctx).sp.edit { putBoolean(KEY_OWNER_CLOTHES, on) }
+
+        /** La ropa nueva se puede usar: por ahora solo con las herramientas de dueño (el pack todavía no se vende). */
+        fun clothesUnlocked(ctx: Context) = BuildConfig.OWNER_TOOLS && Prefs(ctx).sp.getBoolean(KEY_OWNER_CLOTHES, false)
 
         /** Lo que tiene puesto, solo con lo que todavía tiene (si el vínculo vuelve a cero, se lo saca). */
         fun current(ctx: Context): Outfit {

@@ -1183,6 +1183,29 @@ Abrí la app una vez con esta versión antes de empezar: ahí toma nota del arra
 | 87.10 | Apagar la opción y crear uno nuevo. | El nuevo no va al calendario; los ya guardados quedan. | |
 
 ---
+## 88. Arrastre más suave, Pro con más motivos y ropa nueva escondida (versión 1.0.80)
+
+| # | Prueba | Qué tiene que pasar | Resultado |
+|---|---|---|---|
+| 88.1 | Arrastrar la mascota apenas se la toca, despacio y rápido. | Sale pegada al dedo desde el primer momento; si arranca rápido, alcanza al dedo enseguida, sin salto ni quedarse atrás. | |
+| 88.2 | Tirones rápidos (← ↓ ↑ →) sobre la mascota. | Siguen haciendo su acción y la mascota vuelve a su lugar. | |
+| 88.3 | Hacer scroll en otra app empezando sobre la mascota (rápido y soltando). | La mascota no se mueve. Si molesta que un scroll largo la arrastre, anotarlo. | |
+| 88.4 | Ajustes › «Mimu no te deja olvidar», con Pro. | Cada 5/10/15/30 min, hasta 1/3/6 veces, y «En todos» o «Solo en los que elijas». | |
+| 88.5 | «Solo en los que elijas» + un recordatorio con «Insistir hasta que lo vea». No tocar nada cuando suene. | Ese vuelve a avisar con el intervalo elegido; uno sin marcar no insiste. Respeta No molestar. | |
+| 88.6 | Plan gratis: un aviso que se pasó hoy, en Avisos. | En su tarjeta, «PRO Con Pro, Mimu insiste hasta que lo veas»; la cruz la cierra por una semana. | |
+| 88.7 | Plan gratis, con permiso de calendario y un evento hoy. | Arriba de la semana: «Tenés 1 evento hoy…». Cerrada, no vuelve por 7 días. Nunca junto con la de insistir. | |
+| 88.8 | Agregar el widget de MimuPet (mantener apretado el inicio › Widgets). | 2×2: la mascota con su ropa, la hora y el próximo aviso. Tocarlo abre la app. | |
+| 88.9 | Estirar el widget a 4 de ancho. | Suma «Listo» y los dos avisos siguientes. «Listo» lo marca, suma corazón y pasa al siguiente. | |
+| 88.10 | Crear, borrar o completar un aviso y volver al inicio. | El widget se actualiza solo (puede tardar un instante). Sin avisos: «Hoy no tenemos nada pendiente». | |
+| 88.11 | Plan gratis con el widget puesto. | «Con Pro, tu próximo aviso aparece acá»; tocarlo abre la pantalla Pro. | |
+| 88.12 | Nuevo recordatorio › «Algunos días» (lun, mié y vie), «Cada X días» y «Todos los meses» (el día N / el último día). | Se guardan, la lista dice «Lun, mié, vie», «Cada 3 días», etc., y aparecen solo en los días que corresponden en la semana. | |
+| 88.13 | Uno de «Todos los meses, el día 31». | En meses de 30 días (o febrero) suena el último día y al mes siguiente vuelve al 31. | |
+| 88.14 | Plan gratis: las repeticiones avanzadas. | Se ven con PRO y tocarlas abre Pro. Uno que ya tenía una repetición avanzada sigue sonando. | |
+| 88.15 | Pantalla Pro. | Orden: Mimu no te deja olvidar, Google Calendar, Widget, Repeticiones, Mascotas, Lo demás; abajo «También en el plan gratis». | |
+| 88.16 | Con «Guardar en Google Calendar»: un recordatorio de lun, mié y vie. | En Google Calendar aparece repetido esos días. | |
+| 88.17 | Ropa nueva: Herramientas de dueño › «Ver la ropa nueva». Probar moñito, bufanda, cascabel, diadema, sombrero, gorrito de cumpleaños, canasta, nube y caja en cada mascota. | Se ven bien de frente, de perfil y al girar; las camas, solo echada o dormida. Sin el interruptor no aparecen en ningún lado. | |
+
+---
 
 ## Si algo falla
 

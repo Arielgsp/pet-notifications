@@ -146,8 +146,21 @@ class Prefs(context: Context) {
 
     /** Máximo de repeticiones de "insistir" por aviso. */
     var insistMax: Int
-        get() = if (isPro) sp.getInt(KEY_INSIST_MAX, FREE_INSIST_MAX) else FREE_INSIST_MAX
+        get() = if (isPro) sp.getInt(KEY_INSIST_MAX, FREE_INSIST_MAX).coerceAtMost(INSIST_MAX) else FREE_INSIST_MAX
         set(v) = sp.edit { putInt(KEY_INSIST_MAX, v) }
+
+    /**
+     * "Mimu no te deja olvidar" (Pro): insistir en todos los avisos (true, como siempre) o solo en los
+     * recordatorios marcados con "Insistir hasta que lo vea". Sin Pro, todos con la insistencia básica.
+     */
+    var insistAll: Boolean
+        get() = !isPro || sp.getBoolean(KEY_INSIST_ALL, true)
+        set(v) = sp.edit { putBoolean(KEY_INSIST_ALL, v) }
+
+    /** Ofertas de Pro que se pueden cerrar: no vuelven hasta [until] (milisegundos). */
+    fun offerHiddenUntil(offer: String): Long = sp.getLong(KEY_OFFER + offer, 0L)
+    fun hideOffer(offer: String, forMs: Long) = sp.edit { putLong(KEY_OFFER + offer, System.currentTimeMillis() + forMs) }
+    fun offerVisible(offer: String) = !isPro && System.currentTimeMillis() >= offerHiddenUntil(offer)
 
     var snoozeMinutes: Int
         get() = sp.getInt(KEY_SNOOZE, 10)
@@ -381,7 +394,8 @@ class Prefs(context: Context) {
     fun usedBedtime() = sp.getBoolean(KEY_BEDTIME, false)
     fun usedLook() = sp.getInt(KEY_SIZE, DEFAULT_SIZE) != DEFAULT_SIZE || sp.getInt(KEY_OPACITY, 100) != 100
     fun usedInsist() = sp.getInt(KEY_INSIST_MIN, FREE_INSIST_MINUTES) != FREE_INSIST_MINUTES ||
-        sp.getInt(KEY_INSIST_MAX, FREE_INSIST_MAX) != FREE_INSIST_MAX
+        sp.getInt(KEY_INSIST_MAX, FREE_INSIST_MAX) != FREE_INSIST_MAX || !sp.getBoolean(KEY_INSIST_ALL, true)
+    fun usedWidget() = sp.getBoolean(com.petnotifications.widget.PetWidget.KEY_USED, false)
 
     /**
      * Cuántas veces probó una mascota o un pelaje Pro sin Pro, y después de cuántas compró (-1 = no
@@ -456,6 +470,13 @@ class Prefs(context: Context) {
         const val KEY_SNOOZE = "snooze"
         const val KEY_INSIST_MIN = "insist_minutes"
         const val KEY_INSIST_MAX = "insist_max"
+        const val KEY_INSIST_ALL = "insist_all"
+        const val KEY_OFFER = "offer_hidden_"
+        /** Ofertas de Pro en contexto (pedido de Cowork, 20/11). */
+        const val OFFER_INSIST = "insist"
+        const val OFFER_CALENDAR = "calendar"
+        /** Repeticiones de "Mimu no te deja olvidar" como máximo. */
+        const val INSIST_MAX = 6
         const val KEY_VOICE = "voice"
         const val KEY_VOICE_IGNORE_SILENT = "voice_ignore_silent"
         const val KEY_SIZE = "size"

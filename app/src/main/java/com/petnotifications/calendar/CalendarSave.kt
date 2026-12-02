@@ -10,6 +10,7 @@ import androidx.core.content.ContextCompat
 import com.petnotifications.Prefs
 import com.petnotifications.R
 import com.petnotifications.Repeat
+import com.petnotifications.RepeatRule
 import com.petnotifications.data.AppDatabase
 import com.petnotifications.data.Reminder
 import java.util.TimeZone
@@ -110,7 +111,7 @@ object CalendarSave {
         put(CalendarContract.Events.DTSTART, r.timeMillis)
         put(CalendarContract.Events.EVENT_TIMEZONE, TimeZone.getDefault().id)
         put(CalendarContract.Events.HAS_ALARM, 0)
-        when (val rule = rrule(Repeat.from(r.repeat))) {
+        when (val rule = rrule(RepeatRule.parse(r.repeat))) {
             null -> {
                 put(CalendarContract.Events.DTEND, r.timeMillis + EVENT_MINUTES * 60_000L)
                 putNull(CalendarContract.Events.RRULE)
@@ -124,9 +125,20 @@ object CalendarSave {
         }
     }
 
-    fun rrule(repeat: Repeat): String? = when (repeat) {
+    fun rrule(repeat: Repeat): String? = rrule(RepeatRule.of(repeat))
+
+    fun rrule(rule: RepeatRule): String? = when (rule.kind) {
         Repeat.NONE -> null
         Repeat.DAILY -> "FREQ=DAILY"
         Repeat.WEEKLY -> "FREQ=WEEKLY"
+        Repeat.EVERY -> "FREQ=DAILY;INTERVAL=${rule.every}"
+        Repeat.DAYS -> if (rule.days.isEmpty()) "FREQ=DAILY"
+        else "FREQ=WEEKLY;BYDAY=" + rule.days.sorted().joinToString(",") { it.name.take(2) }
+        Repeat.MONTHLY -> when {
+            rule.monthDay == RepeatRule.LAST -> "FREQ=MONTHLY;BYMONTHDAY=-1"
+            // Día 29, 30 o 31: en los meses más cortos, el último día (como en la app).
+            rule.monthDay > 28 -> "FREQ=MONTHLY;BYMONTHDAY=" + (28..rule.monthDay).joinToString(",") + ";BYSETPOS=-1"
+            else -> "FREQ=MONTHLY;BYMONTHDAY=${rule.monthDay}"
+        }
     }
 }

@@ -11,8 +11,12 @@
     <string name="hide_fullscreen_help">Cuando mirás un video o jugás a pantalla completa, la mascota se esconde y vuelve al salir. Los avisos llegan igual por notificación.</string>
     <string name="sleep_help">La mascota se acuesta a dormir si pasan 10 minutos sin que uses el celular, y se levanta cuando prendés la pantalla, la tocás o creás un recordatorio. En tu horario de No molestar duerme siempre: solo se despierta para avisarte y enseguida vuelve a dormir.</string>
     <string name="hold_closes">Mantener apretado el globo siempre lo cierra.</string>
-    <string name="insist_title">Insistir si no respondés</string>
-    <string name="insist_help">Si no tocás Listo ni Aplazar (ni cerrás el aviso), la mascota vuelve a avisarte.</string>
+    <string name="insist_help">Si no tocás Listo ni Más tarde (ni cerrás el aviso), la mascota vuelve a avisarte hasta que lo veas.</string>
+    <string name="insist_scope_some_sub">Marcá «Insistir hasta que lo vea» al crear o editar un recordatorio.</string>
+    <string name="reminder_insist_sub">Si no lo atendés, la mascota vuelve a avisarte cada %1$d min, hasta %2$d veces.</string>
+    <string name="offer_calendar_one">Tenés 1 evento hoy en tu calendario. Con Pro, Mimu también te lo avisa.</string>
+    <string name="offer_calendar_many">Tenés %1$d eventos hoy en tu calendario. Con Pro, Mimu también te los avisa.</string>
+    <string name="widget_locked">Con Pro, tu próximo aviso aparece acá</string>
     <string name="unlock_repeat_help">Si un aviso sonó con la pantalla apagada y no lo atendiste, la mascota lo repite cuando desbloqueás el celular.</string>
     <string name="cal_help">Usa los calendarios sincronizados en el teléfono. Si tu cuenta de Gmail está agregada en Ajustes › Cuentas con el calendario activado, sus eventos aparecen acá.</string>
     <string name="cal_save_help">Los recordatorios que anotes también aparecen en tu calendario y en tus otros dispositivos. Te sigue avisando solo la mascota. Si borrás uno acá, también se borra del calendario.</string>
@@ -38,7 +42,6 @@
     <string name="ob_done_body">Ya estoy en tu pantalla. Tocame, arrastrame o tocá “Probar un aviso” para ver cómo te aviso.</string>
     <string name="ob_done_body_no_overlay">Te voy a avisar con notificaciones. Si más adelante querés verme en pantalla, activá el permiso desde Ajustes › Permisos.</string>
     <string name="pro_status_owned">Tenés Pro. ¡Gracias por apoyar la app!</string>
-    <string name="pro_row_insist">Insistir si no respondés</string>
     <string name="pro_unavailable">No se pudo conectar con Google Play. Revisá que la app Play Store esté instalada y con tu cuenta, y probá de nuevo.</string>
     <string name="pro_locked">Función Pro: tocá para ver los planes</string>
     <string name="pro_trial_intro">Tenés %1$d días de prueba con todo Pro, gratis.</string>
@@ -66,6 +69,7 @@
     <string name="name_body">Ponele el nombre que quieras. Lo podés cambiar cuando quieras.</string>
     <string name="home_alert_trial_body">Después seguís con el plan gratis: tus recordatorios y tu mascota.</string>
     <string name="home_turn_on">Prenderla</string>
+    <string name="acc_headband">Vincha</string>
     <string name="gift_xmas_title">¡Mirá lo que me trajeron!</string>
     <string name="gift_tell_body">Abrí la app para verlo.</string>
     <string name="shop_remove">Sacar</string>
@@ -107,6 +111,7 @@
     <string name="letters_help_body">Campanita: un aviso pendiente, que cerraste tocando la mascota sin Listo ni Aplazar. Luna: un aviso sin interrumpir. Hojita: un mensajito de tu mascota. Tocá las cartas para abrir la de arriba.</string>
     <string name="trial_notice_body_back">Mañana vuelvo a ser %1$s. Si te gustó cómo estamos, podés quedarte con Pro.</string>
     <string name="trial_end_body">Gracias por estos días. Desde hoy seguimos con el plan gratis, y %1$s sigue con vos.</string>
+    <string name="trial_end_repeats">las repeticiones a tu manera (las que ya tenés siguen sonando)</string>
     <string-array name="friendly_morning">
         <item>Buen día. Hoy va a salir lindo</item>
         <item>Arrancamos de a poquito</item>
