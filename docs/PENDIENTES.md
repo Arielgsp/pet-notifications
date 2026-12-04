@@ -7,7 +7,9 @@ tareas que faltan y limitaciones conocidas.
 
 **Lo vigente manda:** el resumen al día de las decisiones está en [mimupet-cowork/LEEME-traspaso.md](mimupet-cowork/LEEME-traspaso.md). Lo que sigue es la historia de cada versión, y muchas entradas viejas ya no valen (11 mascotas, prueba de 14 días, niveles con nombre, globito con el mensaje, pelajes en Pro).
 
-Última actualización: 03/12/2026, versión 1.0.83 (la mascota desapareció en el Xiaomi): el dictado interrumpido en el cartel del permiso dejaba invisible a la mascota hasta reiniciarla (reproducido y corregido; además `ensureVisible` al abrir la app y cada tanto); los tirones que la pausan o silencian piden más impulso; en pausa, la portada dice «Mostrar ahora». **Sin confirmar** cuál de las dos causas fue en el Xiaomi (PRUEBAS 91).
+Última actualización: 03/12/2026, versión 1.0.84: **al abrir la app la mascota prendida vuelve siempre** (`onAppOpened` suelta llamada/pantalla completa trabadas y rearma las ventanas). Ariel confirmó que no era la pausa; el tirón hacia arriba queda. La causa exacta en el Xiaomi sigue sin confirmar (PRUEBAS 91.5).
+
+Anterior: 03/12/2026, versión 1.0.83 (la mascota desapareció en el Xiaomi): el dictado interrumpido en el cartel del permiso dejaba invisible a la mascota hasta reiniciarla (reproducido y corregido; además `ensureVisible` al abrir la app y cada tanto); los tirones que la pausan o silencian piden más impulso; en pausa, la portada dice «Mostrar ahora». **Sin confirmar** cuál de las dos causas fue en el Xiaomi (PRUEBAS 91).
 
 Anterior: 02/12/2026, versión 1.0.82: **tirón o arrastre se decide al soltar** (`PetTouchListener`): la mascota sigue siempre al dedo y, si fue corto (hasta 280 ms y 170 dp) y con impulso, hace la acción y vuelve a su lugar. Falta que Ariel lo sienta en el Xiaomi (PRUEBAS 90).
 

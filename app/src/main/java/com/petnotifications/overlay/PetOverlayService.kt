@@ -189,7 +189,7 @@ class PetOverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeL
                 // Sin interrumpir: no aparece; queda una carta sin interrumpir a sus pies.
                 if (intent.getBooleanExtra(EXTRA_QUIET, false)) addLetter(LetterKind.QUIET, alert) else enqueue(alert)
             }
-            ACTION_ENSURE -> if (running) ensureVisible()
+            ACTION_ENSURE -> if (running) onAppOpened()
             ACTION_PREVIEW_UPCOMING -> if (running) showUpcoming(UpcomingStyle.from(intent.getStringExtra(EXTRA_STYLE)))
             ACTION_PLUS_ONE -> if (running) plusOne()
             ACTION_TRICK -> if (running) intent.getStringExtra(EXTRA_REWARD)
@@ -219,6 +219,8 @@ class PetOverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeL
         hiddenNow = false
         main.removeCallbacksAndMessages(null)
         scope.cancel()
+        oldViews.forEach { runCatching { wm.removeView(it) } }
+        oldViews.clear()
         petView?.let { runCatching { wm.removeView(it) } }
         fxView?.let { runCatching { wm.removeView(it) } }
         lettersView?.let { runCatching { wm.removeView(it) } }
@@ -873,6 +875,56 @@ class PetOverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeL
             card == null -> if (petView?.alpha != 1f) hideRealPet(false)
             card.visibility != View.VISIBLE && !VoiceActivity.isAsking -> card.visibility = View.VISIBLE
         }
+    }
+
+    /**
+     * Abrir la app siempre trae a la mascota prendida (pedido de Ariel, 03/12): se sueltan los motivos para
+     * estar escondida que pudieron quedar trabados y se arman de nuevo sus ventanas. No se toca lo que está
+     * en uso (un aviso, la cartita, un arrastre) salvo que la mascota no se vea.
+     */
+    private fun onAppOpened() {
+        // Con la app adelante no hay otra app a pantalla completa ni pantalla de llamada que tapar; si la
+        // llamada sigue, se vuelve a esconder con el próximo cambio de modo de audio.
+        fullscreen = false
+        inCall = false
+        updateHidden()
+        ensureVisible()
+        if (!petOnScreen() || (quickView == null && cardView == null && current == null && state.phase is FxPhase.None && !touching)) rebuildWindows()
+        main.removeCallbacks(recheck)
+        main.postDelayed(recheck, RECHECK_MS)
+    }
+
+    private val recheck = Runnable { if (!hiddenNow && !petOnScreen()) rebuildWindows() }
+
+    /** La mascota (o la dibujada en la cartita) está puesta, visible y dentro de la pantalla. */
+    private fun petOnScreen(): Boolean {
+        val card = quickView
+        if (card != null && !quickClosing.value) return card.isAttachedToWindow && (card.isShown || VoiceActivity.isAsking)
+        val v = petView ?: return false
+        if (!v.isAttachedToWindow || !v.isShown || v.alpha < 1f || v.width == 0) return false
+        val at = IntArray(2).also(v::getLocationOnScreen)
+        val (sw, sh) = screenSize()
+        return at[0] > -v.width / 2 && at[0] < sw - v.width / 2 && at[1] > -v.height / 2 && at[1] < sh - v.height / 2
+    }
+
+    /** Ventanas reemplazadas: se sacan un instante después de poner las nuevas, para que no parpadee. */
+    private val oldViews = mutableListOf<View>()
+
+    private fun rebuildWindows() {
+        Log.i(TAG, "Se arman de nuevo las ventanas de la mascota")
+        quickJob?.cancel()
+        VoiceActivity.cancel()
+        oldViews += listOfNotNull(petView, fxView, lettersView, probeView, quickView)
+        quickView?.let { runCatching { wm.removeView(it) } }
+        quickView = null
+        quickClosing.value = false
+        touching = false
+        addWindows()
+        petView?.visibility = if (hiddenNow) View.INVISIBLE else View.VISIBLE
+        main.postDelayed({
+            oldViews.forEach { runCatching { wm.removeView(it) } }
+            oldViews.clear()
+        }, REBUILD_OVERLAP_MS)
     }
 
     /** Esconde (o vuelve a mostrar) la mascota de verdad, con sus cartas y efectos, sin sacar sus ventanas. */
@@ -2159,6 +2211,8 @@ class PetOverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeL
         /** Lugar mínimo al costado de la mascota para el globo «Lo que viene» (si no, va debajo). */
         private const val UPCOMING_SIDE_MIN_DP = 230
         private const val UPCOMING_PREVIEW_MS = 6_000L
+        private const val RECHECK_MS = 1_500L
+        private const val REBUILD_OVERLAP_MS = 150L
         private const val ACTION_ENSURE = "com.petnotifications.ENSURE"
         private const val ACTION_PREVIEW_UPCOMING = "com.petnotifications.PREVIEW_UPCOMING"
         private const val EXTRA_STYLE = "style"
@@ -2228,7 +2282,10 @@ class PetOverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeL
 
         /** Al abrir la app: si la mascota está prendida, que se vea. */
         fun ensureVisible(ctx: Context) {
+            val prefs = Prefs(ctx)
+            if (!prefs.petEnabled || prefs.petPaused() || !Settings.canDrawOverlays(ctx)) return
             if (running) runCatching { ctx.startService(Intent(ctx, PetOverlayService::class.java).setAction(ACTION_ENSURE)) }
+            else start(ctx)
         }
 
         /** Vista previa de un globo «Lo que viene» en la mascota que ya está en pantalla. */

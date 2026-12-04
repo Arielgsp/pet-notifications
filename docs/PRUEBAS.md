@@ -1247,6 +1247,8 @@ Abrí la app una vez con esta versión antes de empezar: ahí toma nota del arra
 | 91.2 | Lo mismo, pero bloqueando el celular con el cartel a la vista. | Al desbloquear, se ven la cartita y la mascota. | |
 | 91.3 | Tirón corto y suave hacia arriba o a la derecha. | Vuelve a su lugar sin pausarse ni silenciarse; uno rápido y claro sí lo hace. | |
 | 91.4 | Con la mascota en pausa, abrir la app. | Arriba dice «Vuelve a las HH:MM · Mostrar ahora»; tocarlo la trae. | |
+| 91.5 | (1.0.84) Si la mascota no se ve y no está en pausa ni oculta, abrir la app. | Aparece siempre. Si no, anotar hora y qué se hizo antes. | |
+| 91.6 | (1.0.84) Abrir la app varias veces con la mascota a la vista; también con un aviso en el globo o con cartas. | No parpadea, no se mueve de lugar y no se pierde el aviso. | |
 
 ---
 
