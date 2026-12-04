@@ -681,7 +681,7 @@ fun SettingsScreen(
                 // pausa, silencio u oculta: una pastilla que lo arregla de un toque
                 val state = when {
                     off -> stringResource(R.string.home_show_pet) to { setEnabled(true) }
-                    paused -> stringResource(R.string.home_back_at, hhmm(minuteOfDay(pausedUntil))) to {
+                    paused -> stringResource(R.string.home_back_at, hhmm(minuteOfDay(pausedUntil))) + " · " + stringResource(R.string.pet_resume_now) to {
                         resumePet()
                         if (canOverlay) PetOverlayService.start(ctx)
                     }

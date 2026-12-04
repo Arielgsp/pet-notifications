@@ -135,6 +135,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         PetOverlayService.appVisible = true
+        PetOverlayService.ensureVisible(this)
         // Pasar a saludarla: abrir la app suma un corazón, una vez por día.
         kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
             Bond.seedIfNeeded(applicationContext)

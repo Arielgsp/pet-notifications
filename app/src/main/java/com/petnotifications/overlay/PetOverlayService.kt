@@ -150,6 +150,7 @@ class PetOverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeL
             while (isActive) {
                 // Los avisos llegan por alarmas (alerts/); acá solo se decide si se duerme.
                 evaluateSleep()
+                ensureVisible()
                 prefs.petAliveAt = System.currentTimeMillis()
                 // Terminó la prueba de Pro: se vuelve a las opciones del plan gratis.
                 if (prefs.isPro != lastPro) onProChanged()
@@ -188,6 +189,7 @@ class PetOverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeL
                 // Sin interrumpir: no aparece; queda una carta sin interrumpir a sus pies.
                 if (intent.getBooleanExtra(EXTRA_QUIET, false)) addLetter(LetterKind.QUIET, alert) else enqueue(alert)
             }
+            ACTION_ENSURE -> if (running) ensureVisible()
             ACTION_PREVIEW_UPCOMING -> if (running) showUpcoming(UpcomingStyle.from(intent.getStringExtra(EXTRA_STYLE)))
             ACTION_PLUS_ONE -> if (running) plusOne()
             ACTION_TRICK -> if (running) intent.getStringExtra(EXTRA_REWARD)
@@ -848,7 +850,6 @@ class PetOverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeL
             VoiceActivity.Host(quickVoice) { asking ->
                 // La cartita no puede tapar el cartel del permiso.
                 quickView?.visibility = if (asking) View.INVISIBLE else View.VISIBLE
-                if (!asking) prefs.micDenied = !Voice.hasMic(this)
             },
         )
         scope.launch {
@@ -858,6 +859,19 @@ class PetOverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeL
                 VoiceActivity.cancel()
                 quickVoice.finish(null, VoiceNotice.UNAVAILABLE)
             }
+        }
+    }
+
+    /**
+     * Red de seguridad (al abrir la app y cada tanto): la mascota nunca queda invisible por el recordatorio
+     * rápido. Si la cartita está escondida y ya no se pregunta el permiso, vuelve a verse; si no hay cartita,
+     * se ve la mascota.
+     */
+    private fun ensureVisible() {
+        val card = quickView
+        when {
+            card == null -> if (petView?.alpha != 1f) hideRealPet(false)
+            card.visibility != View.VISIBLE && !VoiceActivity.isAsking -> card.visibility = View.VISIBLE
         }
     }
 
@@ -1023,7 +1037,9 @@ class PetOverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeL
             petParams.x = startX + x.roundToInt()
             petParams.y = startY - y.roundToInt()
             clampPet()
-            view?.let { wm.updateViewLayout(it, petParams) }
+            // Si se fue en pleno movimiento (pausa), la ventana ya no está.
+            val v = view?.takeIf { it === petView && it.isAttachedToWindow } ?: return
+            runCatching { wm.updateViewLayout(v, petParams) }
             layoutFx()
         }
 
@@ -1140,7 +1156,10 @@ class PetOverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeL
                         catchUp?.cancel()
                         if (thrown && took <= SCROLL_MAX_MS) {
                             // Con la mascota pegada al borde el dedo tiene poco lugar: alcanza con un recorrido corto.
-                            val flick = took <= FLICK_MAX_MS && far >= dp(FLICK_MIN_DP) && far <= dp(FLICK_MAX_DP)
+                            // Arriba la esconde y a la derecha la silencia: piden un tirón más claro, para que no salga sin querer.
+                            val strict = if (kotlin.math.abs(dx) > kotlin.math.abs(dy)) dx > 0 else dy < 0
+                            val clear = !strict || took <= STRICT_MAX_MS && maxOf(speedDp(), recent) >= STRICT_MIN_SPEED_DP
+                            val flick = clear && took <= FLICK_MAX_MS && far >= dp(FLICK_MIN_DP) && far <= dp(FLICK_MAX_DP)
                             dragging = false
                             settleBack()
                             if (flick) onFlick(dx, dy)
@@ -2100,6 +2119,9 @@ class PetOverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeL
         private const val FLICK_MIN_SPEED_DP = 350f
         private const val FLICK_MIN_DP = 16
         private const val FLICK_MAX_DP = 170
+        /** Los tirones que la esconden o la silencian. */
+        private const val STRICT_MAX_MS = 200L
+        private const val STRICT_MIN_SPEED_DP = 500f
         /** Hasta acá, soltado con impulso, no es un arrastre (un scroll que empezó sobre la mascota). */
         private const val SCROLL_MAX_MS = 360L
         /** Apretada este tiempo antes de mover el dedo: es un arrastre. */
@@ -2137,6 +2159,7 @@ class PetOverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeL
         /** Lugar mínimo al costado de la mascota para el globo «Lo que viene» (si no, va debajo). */
         private const val UPCOMING_SIDE_MIN_DP = 230
         private const val UPCOMING_PREVIEW_MS = 6_000L
+        private const val ACTION_ENSURE = "com.petnotifications.ENSURE"
         private const val ACTION_PREVIEW_UPCOMING = "com.petnotifications.PREVIEW_UPCOMING"
         private const val EXTRA_STYLE = "style"
         /** Cuánto esperar a que arranque el dictado. */
@@ -2201,6 +2224,11 @@ class PetOverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeL
         /** Saca el aviso del globo o de la cola (por ejemplo, tras tocar "Hecho" en la notificación). */
         fun dismiss(ctx: Context, key: String) {
             runCatching { ctx.startService(Intent(ctx, PetOverlayService::class.java).setAction(ACTION_DISMISS).putExtra(EXTRA_KEY, key)) }
+        }
+
+        /** Al abrir la app: si la mascota está prendida, que se vea. */
+        fun ensureVisible(ctx: Context) {
+            if (running) runCatching { ctx.startService(Intent(ctx, PetOverlayService::class.java).setAction(ACTION_ENSURE)) }
         }
 
         /** Vista previa de un globo «Lo que viene» en la mascota que ya está en pantalla. */

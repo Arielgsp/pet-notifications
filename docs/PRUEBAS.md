@@ -1239,6 +1239,16 @@ Abrí la app una vez con esta versión antes de empezar: ahí toma nota del arra
 | 90.5 | Scroll en otra app empezando sobre la mascota. | Si es largo y rápido, vuelve a su lugar sin hacer nada; uno corto puede contar como tirón. | |
 
 ---
+## 91. La mascota no queda invisible (versión 1.0.83)
+
+| # | Prueba | Qué tiene que pasar | Resultado |
+|---|---|---|---|
+| 91.1 | Sin permiso de micrófono: recordatorio rápido › micrófono › Permitir y, con el cartel a la vista, ir a Inicio. | La cartita y la mascota vuelven a verse. Volver a tocar el micrófono pregunta otra vez. | |
+| 91.2 | Lo mismo, pero bloqueando el celular con el cartel a la vista. | Al desbloquear, se ven la cartita y la mascota. | |
+| 91.3 | Tirón corto y suave hacia arriba o a la derecha. | Vuelve a su lugar sin pausarse ni silenciarse; uno rápido y claro sí lo hace. | |
+| 91.4 | Con la mascota en pausa, abrir la app. | Arriba dice «Vuelve a las HH:MM · Mostrar ahora»; tocarlo la trae. | |
+
+---
 
 ## Si algo falla
 

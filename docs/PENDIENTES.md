@@ -7,7 +7,9 @@ tareas que faltan y limitaciones conocidas.
 
 **Lo vigente manda:** el resumen al día de las decisiones está en [mimupet-cowork/LEEME-traspaso.md](mimupet-cowork/LEEME-traspaso.md). Lo que sigue es la historia de cada versión, y muchas entradas viejas ya no valen (11 mascotas, prueba de 14 días, niveles con nombre, globito con el mensaje, pelajes en Pro).
 
-Última actualización: 02/12/2026, versión 1.0.82: **tirón o arrastre se decide al soltar** (`PetTouchListener`): la mascota sigue siempre al dedo y, si fue corto (hasta 280 ms y 170 dp) y con impulso, hace la acción y vuelve a su lugar. Falta que Ariel lo sienta en el Xiaomi (PRUEBAS 90).
+Última actualización: 03/12/2026, versión 1.0.83 (la mascota desapareció en el Xiaomi): el dictado interrumpido en el cartel del permiso dejaba invisible a la mascota hasta reiniciarla (reproducido y corregido; además `ensureVisible` al abrir la app y cada tanto); los tirones que la pausan o silencian piden más impulso; en pausa, la portada dice «Mostrar ahora». **Sin confirmar** cuál de las dos causas fue en el Xiaomi (PRUEBAS 91).
+
+Anterior: 02/12/2026, versión 1.0.82: **tirón o arrastre se decide al soltar** (`PetTouchListener`): la mascota sigue siempre al dedo y, si fue corto (hasta 280 ms y 170 dp) y con impulso, hace la acción y vuelve a su lugar. Falta que Ariel lo sienta en el Xiaomi (PRUEBAS 90).
 
 Anterior: 02/12/2026, versión 1.0.81. **Globo «Lo que viene»** con 5 estilos (`overlay/UpcomingViews.kt`, `UpcomingStyle`; Papelito por defecto provisorio, el resto Pro con vista previa) y **recordatorio por voz** (Pro, `voice/`: `VoiceParser` entiende el cuándo en español e inglés, con pruebas unitarias; en la cartita escucha desde `VoiceActivity`, transparente, porque Android no deja usar el micrófono desde una ventana flotante). **Falta (Ariel):** elegir el globo gratis y probar el dictado hablando en el Xiaomi (PRUEBAS 89; en el emulador se probó el permiso, la escucha y el silencio, no con voz real). **Falta:** confirmar con Google qué se declara por el micrófono en Seguridad de los datos (GUIA-LANZAMIENTO, 3).
 

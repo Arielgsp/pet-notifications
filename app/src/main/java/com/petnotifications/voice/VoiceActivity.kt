@@ -18,7 +18,10 @@ class VoiceActivity : ComponentActivity() {
     private var asking = false
 
     private val permission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        // Se fue sin contestar: no cuenta como que lo negó.
+        if (!asking) return@registerForActivityResult
         asking = false
+        com.petnotifications.Prefs(this).micDenied = !granted
         host?.onAsking?.invoke(false)
         if (granted) listen() else {
             host?.state?.finish(null, VoiceNotice.MIC_DENIED)
@@ -50,23 +53,29 @@ class VoiceActivity : ComponentActivity() {
 
     override fun onStop() {
         super.onStop()
-        // Se fue a otra app: deja de escuchar.
-        if (!asking) {
-            session?.cancel()
-            finish()
-        }
+        // Se fue a otra app (o apagó la pantalla): deja de escuchar o de preguntar. Si no, la cartita quedaba
+        // escondida detrás del cartel del permiso, y la mascota con ella.
+        if (asking) stopAsking() else session?.cancel()
+        finish()
     }
 
     override fun onDestroy() {
         session?.cancel()
         if (current === this) {
             current = null
-            if (asking) host?.let {
-                it.onAsking(false)
-                it.state.finish(null, null)
-            }
+            stopAsking()
         }
         super.onDestroy()
+    }
+
+    /** Se fue sin contestar el permiso: la cartita vuelve a verse. */
+    private fun stopAsking() {
+        if (!asking) return
+        asking = false
+        host?.let {
+            it.onAsking(false)
+            it.state.finish(null, null)
+        }
     }
 
     /** Quien pidió el dictado: su estado y qué hacer mientras se pregunta el permiso. */
@@ -86,6 +95,9 @@ class VoiceActivity : ComponentActivity() {
             }.onFailure { h.state.finish(null, VoiceNotice.UNAVAILABLE) }
         }
 
+        /** El cartel del permiso del micrófono está en pantalla. */
+        val isAsking get() = current?.asking == true
+
         /** Tocó de nuevo el micrófono: termina con lo dicho. */
         fun stop() {
             current?.session?.stop() ?: cancel()
@@ -93,6 +105,7 @@ class VoiceActivity : ComponentActivity() {
 
         fun cancel() {
             host?.state?.takeIf { it.active }?.finish(null, null)
+            current?.stopAsking()
             host = null
             current?.let {
                 it.session?.cancel()
