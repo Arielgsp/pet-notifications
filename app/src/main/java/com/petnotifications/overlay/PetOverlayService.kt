@@ -367,6 +367,14 @@ class PetOverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeL
                             layoutFx()
                         }
                     },
+                    onSlipWidth = { w ->
+                        // Más el margen del papelito (10 dp por lado).
+                        val px = w + dp(SLIP_MARGIN_DP * 2)
+                        if (px != slipWidthPx) {
+                            slipWidthPx = px
+                            layoutFx()
+                        }
+                    },
                     onPlusOneDone = {
                         state.plusOnes.remove(it)
                         layoutFx()
@@ -394,6 +402,9 @@ class PetOverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeL
     /** Alto medido del globo que se está mostrando (0 = todavía no se midió). */
     private var bubbleHeightPx = 0
 
+    /** Ancho medido del papelito (0 = todavía no se midió): su ventana no ocupa más que eso. */
+    private var slipWidthPx = 0
+
     /** Ventana chiquita con las cartas a los pies de la mascota. */
     private var lettersView: ComposeView? = null
     private lateinit var lettersParams: LayoutParams
@@ -415,8 +426,8 @@ class PetOverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeL
         val card = state.phase is FxPhase.Bubble
         // El globito con el mensaje: la ventana mide lo que él (ya medido), para no tapar los toques a la app de abajo.
         val peek = state.phase as? FxPhase.Peek
-        // El saludo de buenos días puede ocupar dos renglones: su ventana arranca más alta.
-        val peekRoom = dp(if (peek?.alert == null) PEEK_WINDOW_DP + PEEK_GREETING_EXTRA_DP else PEEK_WINDOW_DP)
+        // El papelito puede ocupar dos renglones: su ventana arranca con lugar para eso y después se ajusta a lo que mide.
+        val peekRoom = dp(PEEK_WINDOW_DP + PEEK_GREETING_EXTRA_DP)
         fxParams.height = if (peek != null) bubbleHeightPx.takeIf { it > 0 } ?: peekRoom else dp(FX_HEIGHT_DP)
         // Arriba: el globo apunta a la coronilla (el dibujo de cuerpo entero deja ~15 % arriba de la
         // cabeza) y el sonido sale de la boca. Abajo: todo sale de los pies. Medido desde abajo.
@@ -480,7 +491,7 @@ class PetOverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeL
             if (peek != null || card) {
                 val overlap = ((1f - pet.mouthX - PEEK_FACE) * size).roundToInt()
                 fxParams.width = minOf(fullWidth, room + overlap - dp(2))
-                if (peek != null) fxParams.width = minOf(fxParams.width, dp(PEEK_MAX_DP))
+                if (peek != null) fxParams.width = minOf(fxParams.width, dp(PEEK_MAX_DP), slipWidthPx.takeIf { it > 0 } ?: Int.MAX_VALUE)
                 fxParams.x = if (side > 0) petParams.x + ((pet.mouthX + PEEK_FACE) * size).roundToInt()
                 else petParams.x + ((pet.mouthX - PEEK_FACE) * size).roundToInt() - fxParams.width
             }
@@ -513,7 +524,7 @@ class PetOverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeL
             // Corazones y sonido salen del borde que da a la mascota.
             state.anchorX = if (side > 0) dp(22).toFloat() else fxParams.width - dp(22).toFloat()
         } else {
-            fxParams.width = fullWidth
+            fxParams.width = if (peek != null) minOf(fullWidth, slipWidthPx.takeIf { it > 0 } ?: Int.MAX_VALUE) else fullWidth
             fxParams.x = (petParams.x + size / 2 - fxParams.width / 2).coerceIn(0, (sw - fxParams.width).coerceAtLeast(0))
             val below = needed > spaceAbove && spaceBelow > spaceAbove
             state.fxBelow = below
@@ -1518,6 +1529,7 @@ class PetOverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeL
             text = if (cut != null) text.substring(cut + 2) else text,
         )
         bubbleHeightPx = 0
+        slipWidthPx = 0
         layoutFx()
         scope.launch {
             delay(MORNING_CARD_MS)
@@ -1712,6 +1724,7 @@ class PetOverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeL
             delay(CALL_MS)
             // 2) Solo el mensaje, en un globito al costado; la tarjeta completa se abre al tocarlo.
             state.phase = FxPhase.Peek(alert, SystemClock.uptimeMillis())
+            slipWidthPx = 0
             bubbleHeightPx = 0 // Se mide de nuevo en la ventana alta: este texto puede ocupar más líneas.
             layoutFx()
             autoHideMs()?.let {
@@ -2125,7 +2138,9 @@ class PetOverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeL
         private const val CALL_MS = 2_100L
         /** Papelito con el mensaje: lugar mínimo al costado, ancho máximo (176 dp + márgenes) y alto de su ventana. */
         private const val PEEK_SIDE_MIN_DP = 150
-        private const val PEEK_MAX_DP = 200
+        /** Lo más ancho que puede ser el papelito (con su margen); un mensaje más largo termina en «…». */
+        private const val PEEK_MAX_DP = 280
+        private const val SLIP_MARGIN_DP = 10
         private const val PEEK_WINDOW_DP = 84
         private const val PEEK_GREETING_EXTRA_DP = 24
         /** Del borde de arriba de su ventana al centro del papelito (va a la altura de la boca). */

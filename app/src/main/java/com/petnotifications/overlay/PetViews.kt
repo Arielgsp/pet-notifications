@@ -671,12 +671,13 @@ fun FxContent(
     onHeartDone: (Long) -> Unit,
     onBubbleHeight: (Int) -> Unit,
     onPlusOneDone: (Long) -> Unit = {},
+    onSlipWidth: (Int) -> Unit = {},
 ) {
     // Normalmente todo va apoyado abajo (pegado a la cabeza de la mascota); si no hay lugar arriba,
     // la ventana se pone debajo de la mascota y todo va apoyado arriba (pegado a los pies).
     Box(Modifier.fillMaxSize()) {
         FxLayers(
-            state, bubble, onHeartDone, onBubbleHeight, onPlusOneDone,
+            state, bubble, onHeartDone, onBubbleHeight, onPlusOneDone, onSlipWidth,
             Modifier.align(if (state.fxBelow) Alignment.TopStart else Alignment.BottomStart),
         )
     }
@@ -689,6 +690,7 @@ private fun FxLayers(
     onHeartDone: (Long) -> Unit,
     onBubbleHeight: (Int) -> Unit,
     onPlusOneDone: (Long) -> Unit,
+    onSlipWidth: (Int) -> Unit,
     modifier: Modifier,
 ) {
     val below = state.fxBelow
@@ -697,7 +699,7 @@ private fun FxLayers(
         when (val phase = state.phase) {
             is FxPhase.Sound -> PlacedSticker(callWord(phase.text), phase.id, state, null)
             is FxPhase.Call -> PlacedSticker(phase.text, phase.id, state, bubble.onTap, phase.lifeMs)
-            is FxPhase.Peek -> SlipNote(phase, state.fxSide, bubble, Modifier.onSizeChanged { onBubbleHeight(it.height) })
+            is FxPhase.Peek -> SlipNote(phase, state.fxSide, bubble, Modifier.onSizeChanged { onBubbleHeight(it.height) }, onSlipWidth)
             is FxPhase.Bubble -> NoteCard(
                 phase, state.who, bubble, Modifier.onSizeChanged { onBubbleHeight(it.height) },
                 side = state.fxSide, anchorX = state.anchorX, held = state.held, paw = PetModel.pawColors(state.pet, state.coat),

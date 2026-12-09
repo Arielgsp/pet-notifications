@@ -367,7 +367,8 @@ internal fun DrawScope.drawFold(fold: Float, mirrored: Boolean) {
 private val UnfoldEasing = androidx.compose.animation.core.CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
 
 /** Ancho del papelito y de la cartita (Design). */
-val SlipWidth: Dp = 176.dp
+/** Ancho mínimo del papelito: lo que piden la hora y el doblez. Con más texto crece hasta lo que deja la ventana. */
+val SlipMinWidth: Dp = 112.dp
 val NoteWidth: Dp = 262.dp
 
 /** Lo que dice el papelito: el título o, si no tiene, el texto. */
@@ -375,11 +376,11 @@ private fun PetAlert.peekText() = title.ifBlank { body }
 
 /**
  * Segundo paso del aviso, después del globo de la onomatopeya: un papelito al costado de la mascota,
- * con la hora arriba y el aviso abajo en una línea. [side]: 1 la mascota
+ * con la hora arriba y el aviso abajo, en hasta dos renglones y a la medida del texto. [side]: 1 la mascota
  * a la izquierda (el papel a su derecha, espejado), -1 a la derecha, 0 arriba. Tocarlo abre la cartita.
  */
 @Composable
-fun SlipNote(phase: FxPhase.Peek, side: Int, actions: BubbleActions, modifier: Modifier = Modifier) {
+fun SlipNote(phase: FxPhase.Peek, side: Int, actions: BubbleActions, modifier: Modifier = Modifier, onWidth: (Int) -> Unit = {}) {
     val appear = remember(phase.id) { Animatable(0f) }
     LaunchedEffect(phase.id) { appear.animateTo(1f, tween(320, easing = FastOutSlowInEasing)) }
     val mirrored = side > 0
@@ -387,14 +388,14 @@ fun SlipNote(phase: FxPhase.Peek, side: Int, actions: BubbleActions, modifier: M
     val time = remember(phase.id) {
         phase.head ?: DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(phase.alert?.eventBegin ?: System.currentTimeMillis()))
     }
-    // El saludo de buenos días (sin aviso): "¡Buen día!" arriba y lo de hoy abajo, en hasta dos renglones.
-    val greeting = phase.alert == null
     val text = TextStyle(fontFamily = Nunito)
     Box(modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp)) {
         Column(
             Modifier
                 .align(if (side > 0) Alignment.TopStart else if (side < 0) Alignment.TopEnd else Alignment.TopCenter)
-                .width(SlipWidth)
+                // A la medida del mensaje (pedido de Ariel, 08/12): la ventana se ajusta a lo que mide.
+                .widthIn(min = SlipMinWidth)
+                .onSizeChanged { onWidth(it.width) }
                 .graphicsLayer {
                     alpha = appear.value
                     translationX = (appear.value - 1f) * side * 12.dp.toPx()
@@ -415,7 +416,7 @@ fun SlipNote(phase: FxPhase.Peek, side: Int, actions: BubbleActions, modifier: M
             Text(
                 phase.text ?: phase.alert?.peekText().orEmpty(), style = text,
                 fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.ExtraBold, color = Ink,
-                maxLines = if (greeting) 2 else 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 2.dp),
+                maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 2.dp),
             )
         }
     }
