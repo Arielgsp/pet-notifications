@@ -7,7 +7,9 @@ tareas que faltan y limitaciones conocidas.
 
 **Lo vigente manda:** el resumen al día de las decisiones está en [mimupet-cowork/LEEME-traspaso.md](mimupet-cowork/LEEME-traspaso.md). Lo que sigue es la historia de cada versión, y muchas entradas viejas ya no valen (11 mascotas, prueba de 14 días, niveles con nombre, globito con el mensaje, pelajes en Pro).
 
-Última actualización: 03/12/2026, versión 1.0.84: **al abrir la app la mascota prendida vuelve siempre** (`onAppOpened` suelta llamada/pantalla completa trabadas y rearma las ventanas). Ariel confirmó que no era la pausa; el tirón hacia arriba queda. La causa exacta en el Xiaomi sigue sin confirmar (PRUEBAS 91.5).
+Última actualización: 08/12/2026, versión 1.0.85 (pedido de Ariel): el **papelito del aviso** mide lo que el mensaje (`SlipNote` sin ancho fijo, mínimo 112 dp; la ventana se ajusta al ancho medido, hasta 280 dp o lo que deje el costado) y usa hasta dos renglones. Visto en el emulador con «Agua» y un texto largo (PRUEBAS 92).
+
+Anterior: 03/12/2026, versión 1.0.84: **al abrir la app la mascota prendida vuelve siempre** (`onAppOpened` suelta llamada/pantalla completa trabadas y rearma las ventanas). Ariel confirmó que no era la pausa; el tirón hacia arriba queda. La causa exacta en el Xiaomi sigue sin confirmar (PRUEBAS 91.5).
 
 Anterior: 03/12/2026, versión 1.0.83 (la mascota desapareció en el Xiaomi): el dictado interrumpido en el cartel del permiso dejaba invisible a la mascota hasta reiniciarla (reproducido y corregido; además `ensureVisible` al abrir la app y cada tanto); los tirones que la pausan o silencian piden más impulso; en pausa, la portada dice «Mostrar ahora». **Sin confirmar** cuál de las dos causas fue en el Xiaomi (PRUEBAS 91).
 

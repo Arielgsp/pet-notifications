@@ -1251,6 +1251,16 @@ Abrí la app una vez con esta versión antes de empezar: ahí toma nota del arra
 | 91.6 | (1.0.84) Abrir la app varias veces con la mascota a la vista; también con un aviso en el globo o con cartas. | No parpadea, no se mueve de lugar y no se pierde el aviso. | |
 
 ---
+## 92. Papelito del aviso a la medida del mensaje (versión 1.0.85)
+
+| # | Prueba | Qué tiene que pasar | Resultado |
+|---|---|---|---|
+| 92.1 | Un recordatorio corto («Agua», «Prueba»). | El papelito es chico, sin espacio vacío a la derecha. | |
+| 92.2 | Uno mediano y uno largo («Llamar al dentista para pedir turno del jueves»). | Crece hasta lo que deja el costado de la mascota; si no entra, usa dos renglones y termina en «…». | |
+| 92.3 | Con la mascota a la izquierda, a la derecha y arriba de todo. | El papelito queda pegado a su cara del lado que corresponde; tocarlo abre la cartita. | |
+| 92.4 | Tocar la pantalla justo al lado de un papelito corto. | El toque llega a la app de abajo (la ventana del papelito no ocupa más de lo que se ve). | |
+
+---
 
 ## Si algo falla
 
