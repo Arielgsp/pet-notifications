@@ -1222,10 +1222,20 @@ class PetOverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeL
                             // Arriba la esconde y a la derecha la silencia: piden un tirón más claro, para que no salga sin querer.
                             val strict = if (kotlin.math.abs(dx) > kotlin.math.abs(dy)) dx > 0 else dy < 0
                             val clear = !strict || took <= STRICT_MAX_MS && maxOf(speedDp(), recent) >= STRICT_MIN_SPEED_DP
-                            val flick = clear && took <= FLICK_MAX_MS && far >= dp(FLICK_MIN_DP) && far <= dp(FLICK_MAX_DP)
+                            // Abajo e izquierda no esconden ni silencian nada: aceptan un tirón más largo y
+                            // menos rápido (en el Xiaomi rebotaba sin abrir la nota rápida, 09/12).
+                            val maxMs = if (strict) FLICK_MAX_MS else LOOSE_FLICK_MAX_MS
+                            val maxDp = if (strict) FLICK_MAX_DP else LOOSE_FLICK_MAX_DP
+                            val flick = clear && took <= maxMs && far >= dp(FLICK_MIN_DP) && far <= dp(maxDp)
                             dragging = false
                             settleBack()
+                            val farDp = (far / resources.displayMetrics.density).roundToInt()
+                            Log.i(TAG, "Tirón: ${took} ms, ${farDp} dp, ${maxOf(speedDp(), recent).roundToInt()} dp/s, estricto=$strict, vale=$flick")
                             if (flick) onFlick(dx, dy)
+                            // En las versiones de prueba: por qué un tirón no hizo nada.
+                            else if (com.petnotifications.BuildConfig.OWNER_TOOLS) {
+                                toast("Tirón sin acción: $took ms, $farDp dp" + if (strict && !clear) " (arriba/derecha piden más rápido)" else "")
+                            }
                             touching = false
                             return true
                         }
@@ -2186,6 +2196,9 @@ class PetOverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeL
         private const val FLICK_MIN_SPEED_DP = 350f
         private const val FLICK_MIN_DP = 16
         private const val FLICK_MAX_DP = 170
+        /** Tirón hacia abajo o a la izquierda: más margen (no esconden ni silencian). */
+        private const val LOOSE_FLICK_MAX_MS = 360L
+        private const val LOOSE_FLICK_MAX_DP = 280
         /** Los tirones que la esconden o la silencian. */
         private const val STRICT_MAX_MS = 200L
         private const val STRICT_MIN_SPEED_DP = 500f

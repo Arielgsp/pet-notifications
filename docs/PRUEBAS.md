@@ -1260,6 +1260,18 @@ Abrí la app una vez con esta versión antes de empezar: ahí toma nota del arra
 | 92.3 | Con la mascota a la izquierda, a la derecha y arriba de todo. | El papelito queda pegado a su cara del lado que corresponde; tocarlo abre la cartita. | |
 | 92.4 | Tocar la pantalla justo al lado de un papelito corto. | El toque llega a la app de abajo (la ventana del papelito no ocupa más de lo que se ve). | |
 
+## 93. Tirón hacia abajo más tolerante (versión 1.0.86)
+
+Ariel, 09/12: el tirón hacia abajo hacía rebotar a la mascota sin abrir la nota rápida. Ahora abajo e izquierda aceptan tirones de hasta 360 ms y 280 dp (antes 280 ms y 170 dp). Arriba (pausa) y derecha (silencio) siguen igual de exigentes. En esta versión de prueba, si un tirón no hace nada aparece un cartelito con lo que midió.
+
+| # | Prueba | Qué tiene que pasar | Resultado |
+|---|---|---|---|
+| 93.1 | Tirón hacia abajo como lo hacés siempre, varias veces. | Se abre la nota rápida cada vez. | |
+| 93.2 | Tirón hacia abajo largo (casi hasta el borde de abajo). | Se abre la nota rápida; si no, anotá lo que dice el cartelito «Tirón sin acción». | |
+| 93.3 | Tirón a la izquierda largo. | Se abren los próximos avisos. | |
+| 93.4 | Arrastrar la mascota despacio a otro lugar. | Queda donde la soltaste, sin abrir nada. | |
+| 93.5 | Si algún tirón rebota sin hacer nada. | Aparece «Tirón sin acción: … ms, … dp»: mandame una captura. | |
+
 ---
 
 ## Si algo falla
