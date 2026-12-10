@@ -1299,7 +1299,7 @@ class PetOverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeL
     private fun repeatUnattended() {
         if (hiddenNow) return
         getSystemService(NotificationManager::class.java).activeNotifications
-                .filter { it.notification.channelId == AlertNotifier.CHANNEL_LOUD }
+                .filter { AlertNotifier.isLoudChannel(it.notification.channelId) }
                 .sortedBy { it.postTime }
                 .mapNotNull { it.notification.extras.toPetAlert() }
                 .filter { it.key !in shownKeys }
@@ -1307,8 +1307,15 @@ class PetOverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeL
                     val limit = prefs.unlockRepeat
                     if (limit == Prefs.UNLOCK_REPEAT_ALL) pending else pending.takeLast(limit.coerceAtLeast(0))
                 }
-                .forEach(::enqueue)
+                .forEach {
+                    // Ya sonó con la notificación: la mascota lo repite callada.
+                    silentKeys += it.key
+                    enqueue(it)
+                }
     }
+
+    /** Avisos que ya sonaron por notificación: al mostrarlos, la mascota no vuelve a sonar. */
+    private val silentKeys = HashSet<String>()
 
     // ---------------------------------------------------------------- vida propia
 
@@ -1732,7 +1739,7 @@ class PetOverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeL
             state.who = state.pet.subject(this@PetOverlayService)
             state.phase = FxPhase.Call(alert, callWord(state.pet.sound(this@PetOverlayService)), SystemClock.uptimeMillis(), CALL_MS)
             layoutFx()
-            chirp(state.pet)
+            if (!silentKeys.remove(alert.key)) chirp(state.pet)
             delay(CALL_MS)
             // 2) Solo el mensaje, en un globito al costado; la tarjeta completa se abre al tocarlo.
             state.phase = FxPhase.Peek(alert, SystemClock.uptimeMillis())

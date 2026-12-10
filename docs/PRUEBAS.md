@@ -1286,6 +1286,18 @@ Ariel, 09/12: la mascota sonaba con la voz del teléfono («hop hop») y, con la
 | 94.6 | Tirón a la derecha (avisos en silencio) y Probar un aviso. | No suena. | |
 | 94.7 | Saludo de la mañana. | Con el sonido de la mascota suena; con el del teléfono queda callado. | |
 
+## 95. Sonido con la pantalla apagada (versión 1.0.88)
+
+Ariel, 09/12: con la pantalla apagada la notificación sonaba con el sonido predeterminado del teléfono, no con el elegido, y al desbloquear la mascota volvía a sonar. Ahora la notificación usa el mismo «Sonido del aviso» y, al desbloquear, la mascota repite el aviso callada.
+
+| # | Prueba | Qué tiene que pasar | Resultado |
+|---|---|---|---|
+| 95.1 | «Sonido de tu mascota», recordatorio a 10 min y bloquear el celular. | La notificación suena con el sonido de la mascota. | |
+| 95.2 | Lo mismo con «Sonido del teléfono» y otro sonido elegido con «Elegir otro». | Suena el elegido. | |
+| 95.3 | Con «Sin sonido». | La notificación llega callada. | |
+| 95.4 | Después de 95.1 o 95.2, desbloquear sin tocar la notificación. | La mascota repite el aviso sin volver a sonar. | |
+| 95.5 | Ajustes de Android › Notificaciones › MimuPet. | Aparece un solo canal «Avisos» con sonido (más el de avisos ya mostrados). | |
+
 ---
 
 ## Si algo falla

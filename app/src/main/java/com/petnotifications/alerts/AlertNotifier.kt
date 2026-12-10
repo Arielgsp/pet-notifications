@@ -6,6 +6,9 @@ import android.app.PendingIntent
 import android.content.ContentUris
 import android.content.Context
 import android.content.Intent
+import android.media.AudioAttributes
+import android.net.Uri
+import android.provider.Settings
 import android.provider.CalendarContract
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -14,6 +17,7 @@ import com.petnotifications.Prefs
 import com.petnotifications.R
 import com.petnotifications.overlay.PetAlert
 import com.petnotifications.overlay.PetOverlayService
+import com.petnotifications.overlay.PetSounds
 
 /**
  * Notificación de cada aviso, con botones "Hecho" y "Posponer". Es el respaldo cuando la mascota
@@ -21,14 +25,58 @@ import com.petnotifications.overlay.PetOverlayService
  * se publica silenciosa: el sonido lo pone la mascota y la notificación queda como registro.
  */
 object AlertNotifier {
-    const val CHANNEL_LOUD = "alerts"
+    /** Canal con sonido de antes de 1.0.88 (sonido predeterminado del teléfono). */
+    private const val CHANNEL_LOUD_OLD = "alerts"
+    /** Canales con sonido: uno por sonido elegido (Android no deja cambiar el sonido de un canal ya creado). */
+    private const val CHANNEL_LOUD_PREFIX = "alerts_s_"
     private const val CHANNEL_QUIET = "alerts_quiet"
+
+    /** Es una notificación que sonó (la mascota la repite al desbloquear si nadie la atendió). */
+    fun isLoudChannel(id: String?) = id == CHANNEL_LOUD_OLD || id?.startsWith(CHANNEL_LOUD_PREFIX) == true
+
+    /**
+     * El sonido de la notificación es el mismo que eligió en Ajustes › Cómo te aviso › Sonido del aviso
+     * (pedido de Ariel, 09/12): con la pantalla apagada suena igual que cuando avisa la mascota.
+     * null = sin sonido.
+     */
+    private fun loudSound(ctx: Context): Uri? {
+        val prefs = Prefs(ctx)
+        return when (prefs.alertSound) {
+            Prefs.SOUND_NONE -> null
+            Prefs.SOUND_PET -> PetSounds.clip(prefs.pet)
+                ?.let { Uri.parse("android.resource://${ctx.packageName}/raw/${ctx.resources.getResourceEntryName(it)}") }
+                ?: Settings.System.DEFAULT_NOTIFICATION_URI
+            else -> PetSounds.phoneUri(prefs.alertSoundUri)
+        }
+    }
+
+    /** Crea (si hace falta) el canal con el sonido elegido y devuelve su id. Borra los de sonidos anteriores. */
+    private fun ensureLoudChannel(ctx: Context): String {
+        val nm = ctx.getSystemService(NotificationManager::class.java)
+        val sound = loudSound(ctx)
+        val key = sound?.toString() ?: "none"
+        val id = CHANNEL_LOUD_PREFIX + Integer.toHexString(key.hashCode())
+        if (nm.getNotificationChannel(id) == null) {
+            val channel = NotificationChannel(id, ctx.getString(R.string.channel_alerts), NotificationManager.IMPORTANCE_HIGH)
+            channel.setSound(
+                sound,
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build(),
+            )
+            nm.createNotificationChannel(channel)
+        }
+        // Los canales de otros sonidos sobran; se dejan mientras tengan un aviso sin atender en pantalla.
+        val active = nm.activeNotifications.mapTo(HashSet()) { it.notification.channelId }
+        nm.notificationChannels
+            .filter { isLoudChannel(it.id) && it.id != id && it.id !in active }
+            .forEach { runCatching { nm.deleteNotificationChannel(it.id) } }
+        return id
+    }
 
     fun ensureChannels(ctx: Context) {
         val nm = ctx.getSystemService(NotificationManager::class.java)
-        nm.createNotificationChannel(
-            NotificationChannel(CHANNEL_LOUD, ctx.getString(R.string.channel_alerts), NotificationManager.IMPORTANCE_HIGH),
-        )
         nm.createNotificationChannel(
             NotificationChannel(CHANNEL_QUIET, ctx.getString(R.string.channel_alerts_quiet), NotificationManager.IMPORTANCE_LOW),
         )
@@ -41,6 +89,7 @@ object AlertNotifier {
         // Con los avisos en silencio (tirón a la derecha) todo va por el canal sin sonido.
         val loud = loudRequested && !Prefs(ctx).muted
         ensureChannels(ctx)
+        val loudChannel = if (loud) ensureLoudChannel(ctx) else CHANNEL_QUIET
         val id = notificationId(alert)
         val open = alert.eventId?.let { eventId ->
             // Evento de calendario: tocar la notificación abre el evento en la app de calendario.
@@ -51,7 +100,7 @@ object AlertNotifier {
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
             .also { i -> alert.reminderId?.let { i.putExtra(PetOverlayService.EXTRA_REMINDER_ID, it) } }
             .also { i -> if (MissedSummary.isSummary(alert)) i.putExtra(PetOverlayService.EXTRA_SHOW_MISSED, true) }
-        val n = NotificationCompat.Builder(ctx, if (loud) CHANNEL_LOUD else CHANNEL_QUIET)
+        val n = NotificationCompat.Builder(ctx, loudChannel)
             .setSmallIcon(R.drawable.ic_stat_paw)
             .setContentTitle(alert.title)
             .apply {
@@ -66,7 +115,7 @@ object AlertNotifier {
             // sensible; en ese caso aparece esta versión sin el texto del recordatorio.
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .setPublicVersion(
-                NotificationCompat.Builder(ctx, if (loud) CHANNEL_LOUD else CHANNEL_QUIET)
+                NotificationCompat.Builder(ctx, loudChannel)
                     .setSmallIcon(R.drawable.ic_stat_paw)
                     .setContentTitle(ctx.getString(R.string.notif_public_title, Prefs(ctx).pet.subject(ctx)))
                     .setContentText(ctx.getString(R.string.notif_public_text))
