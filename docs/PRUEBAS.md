@@ -1272,6 +1272,20 @@ Ariel, 09/12: el tirón hacia abajo hacía rebotar a la mascota sin abrir la not
 | 93.4 | Arrastrar la mascota despacio a otro lugar. | Queda donde la soltaste, sin abrir nada. | |
 | 93.5 | Si algún tirón rebota sin hacer nada. | Aparece «Tirón sin acción: … ms, … dp»: mandame una captura. | |
 
+## 94. Sonido del aviso (versión 1.0.87)
+
+Ariel, 09/12: la mascota sonaba con la voz del teléfono («hop hop») y, con la voz apagada, los avisos que mostraba la mascota no sonaban. Ahora en Ajustes › Cómo te aviso › **Sonido del aviso** se elige: sonido del teléfono (por defecto, con «Elegir otro»), sonido de la mascota (Pro, grabado) o sin sonido.
+
+| # | Prueba | Qué tiene que pasar | Resultado |
+|---|---|---|---|
+| 94.1 | Con «Sonido del teléfono», Ayuda › Probar un aviso. | Suena el sonido de notificación del teléfono cuando aparece la onomatopeya. | |
+| 94.2 | «Elegir otro»: elegir otro sonido en la lista del Xiaomi y volver. | Abajo dice «Ahora: …» con el nombre elegido, y «Escuchar» y el aviso suenan con ese. | |
+| 94.3 | «Sonido de tu …» con cada mascota (perro, gato, pato, cerdito, pollito, vaca, conejo): «Escuchar». | Suena su sonido grabado. Anotá si alguno suena mucho más fuerte o más bajo que los demás. | |
+| 94.4 | «Sin sonido» y Probar un aviso. | La mascota avisa callada. | |
+| 94.5 | Con el celular en silencio o vibración. | No suena nada. Con «Sonar aunque esté en silencio», suena con el volumen multimedia. | |
+| 94.6 | Tirón a la derecha (avisos en silencio) y Probar un aviso. | No suena. | |
+| 94.7 | Saludo de la mañana. | Con el sonido de la mascota suena; con el del teléfono queda callado. | |
+
 ---
 
 ## Si algo falla

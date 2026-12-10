@@ -181,11 +181,27 @@ class Prefs(context: Context) {
         get() = sp.getInt(KEY_SNOOZE, 10)
         set(v) = sp.edit { putInt(KEY_SNOOZE, v) }
 
-    var voice: Boolean
-        get() = isPro && sp.getBoolean(KEY_VOICE, false)
-        set(v) = sp.edit { putBoolean(KEY_VOICE, v) }
+    /**
+     * Sonido cuando la mascota muestra un aviso: el del teléfono (por defecto), el de la mascota (Pro) o
+     * ninguno. Antes era solo un interruptor de voz ([KEY_VOICE]): quien lo tenía prendido sigue con la mascota.
+     */
+    var alertSound: String
+        get() {
+            val v = sp.getString(KEY_ALERT_SOUND, null)
+                ?: if (sp.getBoolean(KEY_VOICE, false)) SOUND_PET else SOUND_PHONE
+            return if (v == SOUND_PET && !isPro) SOUND_PHONE else v
+        }
+        set(v) = sp.edit { putString(KEY_ALERT_SOUND, v) }
 
-    /** Hablar aunque el teléfono esté en silencio, vibración o No Molestar (por defecto, no). */
+    /** Sonido de notificación elegido para [SOUND_PHONE]; null = el predeterminado del teléfono. */
+    var alertSoundUri: String?
+        get() = sp.getString(KEY_ALERT_SOUND_URI, null)
+        set(v) = sp.edit { putString(KEY_ALERT_SOUND_URI, v) }
+
+    /** Suena el de la mascota (grabado o, en las del pack, la voz del teléfono). */
+    val voice: Boolean get() = alertSound == SOUND_PET
+
+    /** Sonar aunque el teléfono esté en silencio, vibración o No Molestar (por defecto, no). */
     var voiceIgnoreSilent: Boolean
         get() = sp.getBoolean(KEY_VOICE_IGNORE_SILENT, false)
         set(v) = sp.edit { putBoolean(KEY_VOICE_IGNORE_SILENT, v) }
@@ -405,7 +421,7 @@ class Prefs(context: Context) {
     /** Usó algún pelaje de Pro, el calendario o la voz (aunque ahora, sin Pro, no se apliquen). */
     fun usedCoats() = Shop.COATS_FOR_SALE && coatPacks().let { packs -> PetType.entries.any { sp.getInt(KEY_COAT + it.name, 0) != 0 && it !in packs } }
     fun usedCalendar() = sp.getBoolean(KEY_CAL_ENABLED, false)
-    fun usedVoice() = sp.getBoolean(KEY_VOICE, false)
+    fun usedVoice() = (sp.getString(KEY_ALERT_SOUND, null) ?: if (sp.getBoolean(KEY_VOICE, false)) SOUND_PET else null) == SOUND_PET
     fun usedBedtime() = sp.getBoolean(KEY_BEDTIME, false)
     fun usedLook() = sp.getInt(KEY_SIZE, DEFAULT_SIZE) != DEFAULT_SIZE || sp.getInt(KEY_OPACITY, 100) != 100
     fun usedInsist() = sp.getInt(KEY_INSIST_MIN, FREE_INSIST_MINUTES) != FREE_INSIST_MINUTES ||
@@ -493,6 +509,11 @@ class Prefs(context: Context) {
         /** Repeticiones de "Mimu no te deja olvidar" como máximo. */
         const val INSIST_MAX = 6
         const val KEY_VOICE = "voice"
+        const val KEY_ALERT_SOUND = "alert_sound"
+        const val KEY_ALERT_SOUND_URI = "alert_sound_uri"
+        const val SOUND_PHONE = "phone"
+        const val SOUND_PET = "pet"
+        const val SOUND_NONE = "none"
         const val KEY_VOICE_IGNORE_SILENT = "voice_ignore_silent"
         const val KEY_SIZE = "size"
         const val KEY_CAL_ENABLED = "cal_enabled"

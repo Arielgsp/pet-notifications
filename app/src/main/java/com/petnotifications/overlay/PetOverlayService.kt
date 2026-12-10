@@ -101,6 +101,7 @@ class PetOverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeL
     private var lastActivity = System.currentTimeMillis()
 
     private val voice by lazy { PetVoice(this) }
+    private val sounds by lazy { PetSounds(this) }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -139,7 +140,7 @@ class PetOverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeL
         unlockRegistered = true
         watchCalls()
         state.bounceTick++
-        if (prefs.voice) voice.warmUp()
+        if (prefs.voice && PetSounds.clip(prefs.pet) == null) voice.warmUp()
         scope.launch {
             withContext(Dispatchers.IO) { Bond.seedIfNeeded(this@PetOverlayService) }
             scheduleCelebrate(3_000)
@@ -234,6 +235,7 @@ class PetOverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeL
         fxView = null
         owner.stop()
         voice.release()
+        sounds.stop()
         super.onDestroy()
     }
 
@@ -255,7 +257,7 @@ class PetOverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeL
                 layoutFx()
                 updateNotification()
             }
-            Prefs.KEY_VOICE -> if (prefs.voice) voice.warmUp()
+            Prefs.KEY_ALERT_SOUND -> if (prefs.voice && PetSounds.clip(prefs.pet) == null) voice.warmUp()
             Prefs.KEY_HIDE_FULLSCREEN -> updateHidden()
             Prefs.KEY_OPACITY,
             Prefs.KEY_GHOST -> {
@@ -1517,7 +1519,7 @@ class PetOverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeL
         state.talking = true
         state.phase = FxPhase.Sound(state.pet.sound(this), SystemClock.uptimeMillis())
         layoutFx()
-        speak(state.pet)
+        chirp(state.pet, alert = false)
         delay(SOUND_MS)
         state.talking = false
         if (state.phase is FxPhase.Sound) {
@@ -1730,7 +1732,7 @@ class PetOverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeL
             state.who = state.pet.subject(this@PetOverlayService)
             state.phase = FxPhase.Call(alert, callWord(state.pet.sound(this@PetOverlayService)), SystemClock.uptimeMillis(), CALL_MS)
             layoutFx()
-            speak(state.pet)
+            chirp(state.pet)
             delay(CALL_MS)
             // 2) Solo el mensaje, en un globito al costado; la tarjeta completa se abre al tocarlo.
             state.phase = FxPhase.Peek(alert, SystemClock.uptimeMillis())
@@ -2041,11 +2043,22 @@ class PetOverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeL
         toast(getString(R.string.toast_snoozed, minutes))
     }
 
-    private fun speak(pet: PetType) {
-        if (!prefs.voice || hiddenNow || prefs.muted) return
+    /**
+     * Sonido de un aviso que muestra la mascota (Ajustes › Cómo te aviso › Sonido del aviso). La
+     * notificación de ese aviso va callada, así que este es el único sonido. El saludo de la mañana
+     * ([alert] = false) solo suena con el de la mascota: un sonido de notificación ahí confundiría.
+     */
+    private fun chirp(pet: PetType, alert: Boolean = true) {
+        if (hiddenNow || prefs.muted) return
+        val mode = prefs.alertSound
+        if (mode == Prefs.SOUND_NONE || (mode == Prefs.SOUND_PHONE && !alert)) return
         val quiet = phoneIsQuiet()
         if (quiet && !prefs.voiceIgnoreSilent) return
-        voice.say(pet.sound(this).filter { it.isLetter() || it == ' ' }, pet.voicePitch, quiet)
+        if (mode == Prefs.SOUND_PHONE) {
+            sounds.playPhone(prefs.alertSoundUri, quiet)
+        } else if (!sounds.playPet(pet, quiet)) {
+            voice.say(pet.sound(this).filter { it.isLetter() || it == ' ' }, pet.voicePitch, quiet)
+        }
     }
 
     /** Silencio, vibración o No Molestar: la mascota no habla (salvo que el usuario lo permita). */

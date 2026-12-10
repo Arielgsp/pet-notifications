@@ -244,7 +244,8 @@ fun SettingsScreen(
     var insistAll by remember { mutableStateOf(prefs.insistAll) }
     var autoHide by remember { mutableStateOf(prefs.autoHide) }
     var autoSeconds by remember { mutableIntStateOf(prefs.autoHideSeconds) }
-    var voice by remember { mutableStateOf(prefs.voice) }
+    var alertSound by remember { mutableStateOf(prefs.alertSound) }
+    var alertSoundUri by remember { mutableStateOf(prefs.alertSoundUri) }
     var voiceIgnoreSilent by remember { mutableStateOf(prefs.voiceIgnoreSilent) }
     var calEnabled by remember { mutableStateOf(prefs.calendarEnabled) }
     var calLead by remember { mutableIntStateOf(prefs.calendarLeadMinutes) }
@@ -1855,19 +1856,62 @@ fun SettingsScreen(
                 prefs.quietAlerts = it
             }
         }
+        SectionLabel(stringResource(R.string.sound_title))
         PetCard {
+            // Sonido de los avisos que muestra la mascota (su notificación va callada).
+            val sounds = remember { com.petnotifications.overlay.PetSounds(ctx) }
+            DisposableEffect(Unit) { onDispose { sounds.stop() } }
+            fun choose(mode: String) {
+                alertSound = mode
+                prefs.alertSound = mode
+            }
+            val picker = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+                if (result.resultCode != Activity.RESULT_OK) return@rememberLauncherForActivityResult
+                @Suppress("DEPRECATION")
+                val uri = result.data?.getParcelableExtra<android.net.Uri>(android.media.RingtoneManager.EXTRA_RINGTONE_PICKED_URI)
+                    ?: return@rememberLauncherForActivityResult
+                alertSoundUri = uri.toString()
+                prefs.alertSoundUri = alertSoundUri
+                choose(Prefs.SOUND_PHONE)
+            }
+            val phoneName = remember(alertSoundUri) { com.petnotifications.overlay.PetSounds.phoneTitle(ctx, alertSoundUri) }
+            RadioRow(
+                stringResource(R.string.sound_phone),
+                phoneName?.let { stringResource(R.string.sound_phone_sub, it) } ?: stringResource(R.string.sound_phone_default),
+                alertSound == Prefs.SOUND_PHONE,
+            ) { choose(Prefs.SOUND_PHONE) }
             ProLock(isPro, onLocked = { showPro = true }) {
-                Column {
-                    SwitchRow(stringResource(R.string.voice_title), stringResource(R.string.voice_sub), voice) {
-                        voice = it
-                        prefs.voice = it
+                RadioRow(
+                    stringResource(R.string.sound_pet, pet.mention(ctx)),
+                    stringResource(R.string.sound_pet_sub),
+                    alertSound == Prefs.SOUND_PET,
+                ) { choose(Prefs.SOUND_PET) }
+            }
+            RadioRow(stringResource(R.string.sound_none), stringResource(R.string.sound_none_sub), alertSound == Prefs.SOUND_NONE) {
+                choose(Prefs.SOUND_NONE)
+            }
+            if (alertSound != Prefs.SOUND_NONE) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(start = 4.dp)) {
+                    TextButton(onClick = {
+                        if (alertSound == Prefs.SOUND_PET) sounds.playPet(pet, quiet = false)
+                        else sounds.playPhone(alertSoundUri, quiet = false)
+                    }) { Text(stringResource(R.string.sound_try)) }
+                    if (alertSound == Prefs.SOUND_PHONE) {
+                        TextButton(onClick = {
+                            sounds.stop()
+                            val intent = android.content.Intent(android.media.RingtoneManager.ACTION_RINGTONE_PICKER)
+                                .putExtra(android.media.RingtoneManager.EXTRA_RINGTONE_TYPE, android.media.RingtoneManager.TYPE_NOTIFICATION)
+                                .putExtra(android.media.RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false)
+                                .putExtra(android.media.RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true)
+                                .putExtra(android.media.RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, com.petnotifications.overlay.PetSounds.phoneUri(alertSoundUri))
+                                .putExtra(android.media.RingtoneManager.EXTRA_RINGTONE_TITLE, ctx.getString(R.string.sound_pick_title))
+                            runCatching { picker.launch(intent) }
+                        }) { Text(stringResource(R.string.sound_pick)) }
                     }
-                    if (voice) {
-                        SwitchRow(stringResource(R.string.voice_ignore_silent), stringResource(R.string.voice_ignore_silent_help), voiceIgnoreSilent) {
-                            voiceIgnoreSilent = it
-                            prefs.voiceIgnoreSilent = it
-                        }
-                    }
+                }
+                SwitchRow(stringResource(R.string.voice_ignore_silent), stringResource(R.string.voice_ignore_silent_help), voiceIgnoreSilent) {
+                    voiceIgnoreSilent = it
+                    prefs.voiceIgnoreSilent = it
                 }
             }
         }

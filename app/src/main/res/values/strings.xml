@@ -157,8 +157,8 @@
     <string name="unlock_repeat_all">All</string>
     <string name="voice_title">Say the sound out loud</string>
     <string name="voice_sub">Uses the phone voice</string>
-    <string name="voice_ignore_silent">Speak even on silent</string>
-    <string name="voice_ignore_silent_help">By default your pet does not speak when the phone is on silent, vibrate or Do Not Disturb. The voice uses the notification volume; with this option, on silent it uses the media volume.</string>
+    <string name="voice_ignore_silent">Play even on silent</string>
+    <string name="voice_ignore_silent_help">By default there is no sound when the phone is on silent, vibrate or Do Not Disturb. It uses the notification volume; with this option, on silent it uses the media volume.</string>
     <string name="section_calendar">Google Calendar / Gmail</string>
     <string name="cal_toggle">Alert calendar events</string>
     <string name="cal_help">Uses the calendars synced on your phone. If your Gmail account is added in Settings › Accounts with calendar sync on, its events show up here.</string>
@@ -260,10 +260,10 @@
     <string name="pro_row_widget">Home screen widget</string>
     <string name="pro_row_repeats">Repeats your way: chosen weekdays, every X days, monthly</string>
     <string name="pro_row_repeats_free">Once, daily, weekly</string>
-    <string name="pro_row_more">The rest: Caramel bubble, coming up bubbles, size and transparency, voice and do not disturb hours</string>
+    <string name="pro_row_more">The rest: Caramel bubble, coming up bubbles, size and transparency, your pet\'s sound and do not disturb hours</string>
     <string name="pro_also_free">Also on the free plan</string>
     <string name="pro_row_calendar">Google Calendar: event alerts and your reminders saved there</string>
-    <string name="pro_row_voice">Sound said out loud</string>
+    <string name="pro_row_voice">Your pet\'s own sound</string>
     <string name="pro_row_bedtime">Do not disturb hours</string>
     <string name="pro_row_caramel">Caramel bubble (the pink one)</string>
     <string name="pro_row_ghost">Ghost mode</string>
@@ -763,7 +763,7 @@
     <string name="trial_end_pets">all 7 pets</string>
     <string name="trial_end_coats">coats (sold in separate packs)</string>
     <string name="trial_end_calendar">calendar alerts</string>
-    <string name="trial_end_voice">the spoken voice</string>
+    <string name="trial_end_voice">your pet\'s sound</string>
     <string name="trial_end_dnd">Do not disturb hours</string>
     <string name="trial_end_look">size and transparency</string>
     <string name="trial_end_insist">choosing how much alerts insist</string>
@@ -843,4 +843,15 @@
         <item>A little rest is progress too</item>
         <item>Water, fresh air and a bit of sun</item>
     </string-array>
+    <string name="sound_title">Alert sound</string>
+    <string name="sound_phone">Phone sound</string>
+    <string name="sound_phone_sub">Now: %1$s</string>
+    <string name="sound_phone_default">Your phone\'s notification sound</string>
+    <string name="sound_pet">Sound of %1$s</string>
+    <string name="sound_pet_sub">A short, cute recorded sound</string>
+    <string name="sound_none">No sound</string>
+    <string name="sound_none_sub">Your pet shows up silently</string>
+    <string name="sound_try">Listen</string>
+    <string name="sound_pick">Choose another</string>
+    <string name="sound_pick_title">Alert sound</string>
 </resources>

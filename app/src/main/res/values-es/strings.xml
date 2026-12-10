@@ -156,8 +156,8 @@
     <string name="unlock_repeat_all">Todos</string>
     <string name="voice_title">Decir la onomatopeya en voz alta</string>
     <string name="voice_sub">Usa la voz del teléfono</string>
-    <string name="voice_ignore_silent">Hablar aunque esté en silencio</string>
-    <string name="voice_ignore_silent_help">Por defecto la mascota no habla si el celular está en silencio, en vibración o en No Molestar. La voz usa el volumen de notificaciones; con esta opción, en silencio usa el volumen multimedia.</string>
+    <string name="voice_ignore_silent">Sonar aunque esté en silencio</string>
+    <string name="voice_ignore_silent_help">Por defecto no suena si el celular está en silencio, en vibración o en No Molestar. Usa el volumen de notificaciones; con esta opción, en silencio usa el volumen multimedia.</string>
     <string name="section_calendar">Google Calendar / Gmail</string>
     <string name="cal_toggle">Avisar eventos del calendario</string>
     <string name="cal_help">Usa los calendarios sincronizados en el teléfono. Si tu cuenta de Gmail está agregada en Ajustes › Cuentas con el calendario activado, sus eventos aparecen aquí.</string>
@@ -259,10 +259,10 @@
     <string name="pro_row_widget">Widget en la pantalla de inicio</string>
     <string name="pro_row_repeats">Repeticiones a tu manera: días sueltos, cada X días, todos los meses</string>
     <string name="pro_row_repeats_free">Una vez, diarias, semanales</string>
-    <string name="pro_row_more">Lo demás: globo Caramelo, globos de lo que viene, tamaño y transparencia, voz y horario de No molestar</string>
+    <string name="pro_row_more">Lo demás: globo Caramelo, globos de lo que viene, tamaño y transparencia, el sonido de la mascota y horario de No molestar</string>
     <string name="pro_also_free">También en el plan gratis</string>
     <string name="pro_row_calendar">Google Calendar: avisos de tus eventos y tus recordatorios guardados ahí</string>
-    <string name="pro_row_voice">Onomatopeya en voz alta</string>
+    <string name="pro_row_voice">El sonido de tu mascota</string>
     <string name="pro_row_bedtime">Horario de No molestar</string>
     <string name="pro_row_caramel">Globo Caramelo (el rosa)</string>
     <string name="pro_row_ghost">Modo fantasma</string>
@@ -762,7 +762,7 @@
     <string name="trial_end_pets">las 7 mascotas</string>
     <string name="trial_end_coats">los pelajes (se venden en packs aparte)</string>
     <string name="trial_end_calendar">los avisos del calendario</string>
-    <string name="trial_end_voice">la voz en voz alta</string>
+    <string name="trial_end_voice">el sonido de tu mascota</string>
     <string name="trial_end_dnd">el horario de No molestar</string>
     <string name="trial_end_look">el tamaño y la transparencia</string>
     <string name="trial_end_insist">elegir cuánto insisten los avisos</string>
@@ -842,4 +842,15 @@
         <item>Descansar un ratito también es avanzar</item>
         <item>Agua, aire y un ratito de sol</item>
     </string-array>
+    <string name="sound_title">Sonido del aviso</string>
+    <string name="sound_phone">Sonido del teléfono</string>
+    <string name="sound_phone_sub">Ahora: %1$s</string>
+    <string name="sound_phone_default">El sonido de notificación del teléfono</string>
+    <string name="sound_pet">Sonido de %1$s</string>
+    <string name="sound_pet_sub">Un sonido grabado, corto y tierno</string>
+    <string name="sound_none">Sin sonido</string>
+    <string name="sound_none_sub">La mascota aparece callada</string>
+    <string name="sound_try">Escuchar</string>
+    <string name="sound_pick">Elegir otro</string>
+    <string name="sound_pick_title">Sonido del aviso</string>
 </resources>
