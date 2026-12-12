@@ -836,3 +836,39 @@ private fun PlusOne(id: Long, anchorX: Float, below: Boolean, onDone: (Long) -> 
         }
     }
 }
+
+/**
+ * Escondida en el borde derecho (tirón a la derecha, Pro): asoma la cabeza y se agarra con las manitos.
+ * Entra deslizándose desde el borde, parpadea y se balancea apenas. La cabeza mide lo mismo que en la
+ * mascota de siempre (lienzo de 256 de ancho).
+ */
+@Composable
+fun PeekContent(state: OverlayState) {
+    val slide = remember { Animatable(1f) }
+    val lean = remember { Animatable(0f) }
+    var blink by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { slide.animateTo(0f, tween(420, easing = LinearOutSlowInEasing)) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(kotlin.random.Random.nextLong(2_500, 5_000))
+            blink = true
+            delay(140)
+            blink = false
+        }
+    }
+    LaunchedEffect(Unit) {
+        while (true) {
+            lean.animateTo(3f, tween(1_400, easing = FastOutSlowInEasing))
+            lean.animateTo(-2f, tween(1_400, easing = FastOutSlowInEasing))
+        }
+    }
+    Canvas(Modifier.fillMaxSize()) {
+        val unit = size.width / 256f
+        val left = size.width - PetModel.PEEK_W * unit + slide.value * PetModel.PEEK_W * unit
+        val top = (size.height - PetModel.PEEK_H * unit) / 2f
+        PetModel.drawPeek(
+            this, state.pet, state.coat, state.outfit,
+            if (blink) PetModel.Face.CLOSED else PetModel.Face.OPEN, left, top, unit, lean.value,
+        )
+    }
+}

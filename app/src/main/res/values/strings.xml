@@ -260,7 +260,7 @@
     <string name="pro_row_widget">Home screen widget</string>
     <string name="pro_row_repeats">Repeats your way: chosen weekdays, every X days, monthly</string>
     <string name="pro_row_repeats_free">Once, daily, weekly</string>
-    <string name="pro_row_more">The rest: Caramel bubble, coming up bubbles, size and transparency, your pet\'s sound and do not disturb hours</string>
+    <string name="pro_row_more">The rest: Caramel bubble, coming up bubbles, size and transparency, your pet\'s sound, hiding at the edge and do not disturb hours</string>
     <string name="pro_also_free">Also on the free plan</string>
     <string name="pro_row_calendar">Google Calendar: event alerts and your reminders saved there</string>
     <string name="pro_row_voice">Your pet\'s own sound</string>
@@ -388,7 +388,7 @@
     <string name="quick_saved">Done: I will remind you at %1$s</string>
 
     <!-- Avisos en silencio (tirón a la derecha) y recordatorio rápido con día y hora -->
-    <string name="muted_on">Alerts muted: they arrive without sound or voice. Swipe right again to turn sound back on.</string>
+    <string name="muted_on">Alerts muted: they arrive without sound or voice. Flick up again to turn sound back on.</string>
     <string name="muted_off">Alert sounds are back on</string>
     <string name="status_muted">🔕 Alerts muted</string>
     <string name="unmute">Turn sound on</string>
@@ -538,10 +538,10 @@
     <string name="home_empty_body">Tell me something and I will remind you on time.</string>
     <string name="home_create_first">Create the first one</string>
     <string name="tip_prefix">Did you know? </string>
-    <string name="tip_1">Swipe me up quickly and I hide for an hour.</string>
+    <string name="tip_1">Swipe me right quickly and I hide at the edge for a bit.</string>
     <string name="tip_2">Swipe me down quickly to jot a quick reminder without opening the app.</string>
     <string name="tip_3">Swipe me left quickly and I show you what is coming.</string>
-    <string name="tip_4">Swipe me right quickly and I alert you silently.</string>
+    <string name="tip_4">Swipe me up quickly and I alert you silently.</string>
     <string name="tip_5">Tap me once and I jump and send hearts; twice and I spin.</string>
     <string name="tip_6">If I am asleep, a tap wakes me up.</string>
     <string name="tip_7">Hold me to open the app.</string>
@@ -609,8 +609,8 @@
     <string name="tut_flicks_body">A flick is a short, fast swipe over me, like turning a page.</string>
     <string name="tut_flick_left">I show what is coming</string>
     <string name="tut_flick_down">You jot a quick reminder</string>
-    <string name="tut_flick_up">I hide for 1 hour</string>
-    <string name="tut_flick_right">I alert silently (flick again to undo)</string>
+    <string name="tut_flick_up">I alert silently (flick again to undo)</string>
+    <string name="tut_flick_right">I hide at the edge for a bit</string>
     <string name="tut_alert_title">When I alert you</string>
     <string name="tut_alert_body">I show up with my sound and a small bubble with the message. Tap it to open it, then choose Done if it is done, or Later and I will remind you again. If you do not answer, I insist for a while.</string>
     <string name="tut_sleep_title">I sleep too</string>
@@ -854,4 +854,6 @@
     <string name="sound_try">Listen</string>
     <string name="sound_pick">Choose another</string>
     <string name="sound_pick_title">Alert sound</string>
+    <string name="peek_on">I\'ll hide at the edge for 20 minutes. Tap me and I\'ll come back.</string>
+    <string name="peek_pro">Hiding at the edge is a Pro feature.</string>
 </resources>

@@ -1298,6 +1298,23 @@ Ariel, 09/12: con la pantalla apagada la notificación sonaba con el sonido pred
 | 95.4 | Después de 95.1 o 95.2, desbloquear sin tocar la notificación. | La mascota repite el aviso sin volver a sonar. | |
 | 95.5 | Ajustes de Android › Notificaciones › MimuPet. | Aparece un solo canal «Avisos» con sonido (más el de avisos ya mostrados). | |
 
+## 96. Esconderse en el borde (versión 1.0.89)
+
+Ariel, 12/12: el tirón a la derecha ahora esconde a la mascota en el borde derecho 20 minutos (Pro): asoma la cabeza y se agarra con las manitos. El tirón hacia arriba pasa a silenciar los avisos (antes pausaba 1 hora; la pausa sigue en la notificación fija).
+
+| # | Prueba | Qué tiene que pasar | Resultado |
+|---|---|---|---|
+| 96.1 | Tirón a la derecha (con Pro). | Va al borde derecho, asoma la cabeza con las dos manitos y sale el cartel «Me escondo en el borde 20 minutos…». Las cartas a sus pies no se ven. | |
+| 96.2 | Tocar la cabecita. | Vuelve a donde estaba, con sus cartas. | |
+| 96.3 | Escondida, arrastrarla. | Sale del borde y queda donde la soltás. | |
+| 96.4 | Escondida, llega un aviso. | Sale a su lugar, avisa como siempre y, al cerrar el aviso, vuelve al borde. | |
+| 96.5 | Escondida, esperar 20 minutos. | Vuelve sola a su lugar. | |
+| 96.6 | Escondida, abrir MimuPet. | Vuelve a su lugar. | |
+| 96.7 | Sin Pro, tirón a la derecha. | No se esconde: cartel «Esconderme en el borde es de Pro». | |
+| 96.8 | Tirón hacia arriba (dos veces). | Silencia los avisos y después los vuelve a activar (carteles). | |
+| 96.9 | Ayuda › Cómo se usa › práctica de gestos. | Arriba muestra el ícono de silencio y derecha se desvanece; los textos dicen lo nuevo. | |
+| 96.10 | Con las 7 mascotas y algo puesto en la cabeza. | La pose se ve bien en todas (el pollito se asoma entero, más chico). | |
+
 ---
 
 ## Si algo falla

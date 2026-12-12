@@ -78,6 +78,8 @@ class OverlayState {
     var talking by mutableStateOf(false)
     /** Echada durmiendo (hora de dormir o mucho rato sin avisos). */
     var sleeping by mutableStateOf(false)
+    /** Escondida en el borde derecho, asomando la cabeza (tirón a la derecha, Pro). */
+    var peeking by mutableStateOf(false)
     var phase by mutableStateOf<FxPhase>(FxPhase.None)
     /** Posición x (px) dentro de la ventana de efectos adonde apunta el globo / sale el sonido. */
     var anchorX by mutableFloatStateOf(0f)

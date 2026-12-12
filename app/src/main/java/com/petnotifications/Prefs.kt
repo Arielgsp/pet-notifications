@@ -321,6 +321,11 @@ class Prefs(context: Context) {
         get() = sp.getLong(KEY_PAUSED_UNTIL, 0L)
         set(v) = sp.edit { putLong(KEY_PAUSED_UNTIL, v) }
 
+    /** Hasta cuándo está escondida en el borde (tirón a la derecha, Pro); 0 = no lo está. */
+    var peekUntil: Long
+        get() = sp.getLong("peek_until", 0L)
+        set(v) = sp.edit { putLong("peek_until", v) }
+
     fun petPaused(now: Long = System.currentTimeMillis()) = petPausedUntil > now
 
     // ---------------------------------------------------------------- Pro

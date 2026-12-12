@@ -278,8 +278,8 @@ private fun Demo(card: Card, active: Boolean) {
                     petX.animateTo(dx * 18f, tween(90)); petY.animateTo(dy * 18f, tween(90))
                     launch { petX.animateTo(0f, tween(260)) }; petY.animateTo(0f, tween(260))
                     when (g) {
-                        Gesture.UP -> { fade.animateTo(0f, tween(400)); delay(600); fade.animateTo(1f, tween(300)) }
-                        Gesture.RIGHT -> { muted = true; delay(900) }
+                        Gesture.UP -> { muted = true; delay(900) }
+                        Gesture.RIGHT -> { fade.animateTo(0f, tween(400)); delay(600); fade.animateTo(1f, tween(300)) }
                         else -> delay(900)
                     }
                     muted = false; fingerX = 0f; fingerY = 10f; delay(500)

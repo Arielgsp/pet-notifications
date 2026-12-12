@@ -259,7 +259,7 @@
     <string name="pro_row_widget">Widget en la pantalla de inicio</string>
     <string name="pro_row_repeats">Repeticiones a tu manera: días sueltos, cada X días, todos los meses</string>
     <string name="pro_row_repeats_free">Una vez, diarias, semanales</string>
-    <string name="pro_row_more">Lo demás: globo Caramelo, globos de lo que viene, tamaño y transparencia, el sonido de la mascota y horario de No molestar</string>
+    <string name="pro_row_more">Lo demás: globo Caramelo, globos de lo que viene, tamaño y transparencia, el sonido de la mascota, esconderse en el borde y horario de No molestar</string>
     <string name="pro_also_free">También en el plan gratis</string>
     <string name="pro_row_calendar">Google Calendar: avisos de tus eventos y tus recordatorios guardados ahí</string>
     <string name="pro_row_voice">El sonido de tu mascota</string>
@@ -386,8 +386,8 @@
     <string name="quick_tomorrow">Mañana 9:00</string>
     <string name="quick_saved">Listo: te aviso a las %1$s</string>
 
-    <!-- Avisos en silencio (tirón a la derecha) y recordatorio rápido con día y hora -->
-    <string name="muted_on">Avisos en silencio: llegan sin sonido ni voz. Otro tirón a la derecha los vuelve a activar.</string>
+    <!-- Avisos en silencio (tirón hacia arriba) y recordatorio rápido con día y hora -->
+    <string name="muted_on">Avisos en silencio: llegan sin sonido ni voz. Otro tirón hacia arriba los vuelve a activar.</string>
     <string name="muted_off">Avisos con sonido otra vez</string>
     <string name="status_muted">🔕 Avisos en silencio</string>
     <string name="unmute">Activar sonido</string>
@@ -537,10 +537,10 @@
     <string name="home_empty_body">Cuéntame algo y yo te aviso a tiempo.</string>
     <string name="home_create_first">Crear el primero</string>
     <string name="tip_prefix">¿Sabías? </string>
-    <string name="tip_1">Si me tiras hacia arriba, me escondo una hora.</string>
+    <string name="tip_1">Si me tiras a la derecha, me escondo en el borde un ratito.</string>
     <string name="tip_2">Con un tirón hacia abajo anotas un recordatorio rápido, sin abrir la app.</string>
     <string name="tip_3">Con un tirón a la izquierda te muestro lo que viene.</string>
-    <string name="tip_4">Con un tirón a la derecha te aviso sin hacer ruido.</string>
+    <string name="tip_4">Con un tirón hacia arriba te aviso sin hacer ruido.</string>
     <string name="tip_5">Si me tocas una vez salto y te tiro corazones, y si me tocas dos doy una vuelta.</string>
     <string name="tip_6">Si estoy dormida y me tocas, me despierto.</string>
     <string name="tip_7">Si me mantienes presionada, abres la app.</string>
@@ -608,8 +608,8 @@
     <string name="tut_flicks_body">Un tirón es deslizar el dedo sobre mí, corto y rápido, como pasando una página.</string>
     <string name="tut_flick_left">Te muestro lo próximo</string>
     <string name="tut_flick_down">Anotas un recordatorio rápido</string>
-    <string name="tut_flick_up">Me escondo 1 hora</string>
-    <string name="tut_flick_right">Te aviso sin sonido (otro tirón y vuelve)</string>
+    <string name="tut_flick_up">Te aviso sin sonido (otro tirón y vuelve)</string>
+    <string name="tut_flick_right">Me escondo en el borde un ratito</string>
     <string name="tut_alert_title">Cuando te aviso</string>
     <string name="tut_alert_body">Aparezco con mi sonido y un globito con el mensaje. Tócalo para abrirlo: ahí eliges Listo si ya está, o Aplazar para que te lo recuerde más tarde. Si no me respondes, insisto un rato.</string>
     <string name="tut_sleep_title">También duermo</string>
@@ -853,4 +853,6 @@
     <string name="sound_try">Escuchar</string>
     <string name="sound_pick">Elegir otro</string>
     <string name="sound_pick_title">Sonido del aviso</string>
+    <string name="peek_on">Me escondo en el borde 20 minutos. Tócame y vuelvo.</string>
+    <string name="peek_pro">Esconderme en el borde es de Pro.</string>
 </resources>

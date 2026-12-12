@@ -84,7 +84,7 @@
     <string name="home_today_empty_title">Hoy no tenés nada pendiente</string>
     <string name="home_today_empty_body">Empezá con uno de estos; se repiten solos</string>
     <string name="home_empty_body">Contame algo y yo te aviso a tiempo.</string>
-    <string name="tip_1">Si me tirás hacia arriba, me escondo una hora.</string>
+    <string name="tip_1">Si me tirás a la derecha, me escondo en el borde un ratito.</string>
     <string name="tip_2">Con un tirón hacia abajo anotás un recordatorio rápido, sin abrir la app.</string>
     <string name="tip_5">Si me tocás una vez salto y te tiro corazones, y si me tocás dos doy una vuelta.</string>
     <string name="tip_6">Si estoy dormida y me tocás, me despierto.</string>
@@ -183,4 +183,5 @@
         <item>Descansar un ratito también es avanzar</item>
         <item>Agua, aire y un ratito de sol</item>
     </string-array>
+    <string name="peek_on">Me escondo en el borde 20 minutos. Tocame y vuelvo.</string>
 </resources>

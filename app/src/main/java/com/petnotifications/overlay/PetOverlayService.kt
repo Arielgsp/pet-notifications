@@ -146,6 +146,7 @@ class PetOverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeL
             scheduleCelebrate(3_000)
         }
         startLife()
+        if (peekActive()) main.post { peekIn() }
 
         scope.launch {
             while (isActive) {
@@ -206,6 +207,9 @@ class PetOverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeL
     }
 
     override fun onDestroy() {
+        peekMove?.cancel()
+        main.removeCallbacks(peekEnd)
+        main.removeCallbacks(peekAgain)
         running = false
         // Cierre normal (ocultar, pausar, apagar): no cuenta como cierre inesperado.
         if (::prefs.isInitialized) prefs.petCleanStop = true
@@ -245,6 +249,7 @@ class PetOverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeL
         // Al girar la pantalla (por ejemplo, un juego horizontal) se parte siempre de la posición que
         // eligió el usuario: si se acomodara la posición actual, al volver a vertical quedaría corrida.
         restorePosition()
+        if (state.peeking) toEdge()
         wm.updateViewLayout(petView, petParams)
         layoutFx()
     }
@@ -345,7 +350,7 @@ class PetOverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeL
 
         petView = ComposeView(this).apply {
             owner.attach(this)
-            setContent { PetContent(state) }
+            setContent { if (state.peeking) PeekContent(state) else PetContent(state) }
             setOnTouchListener(PetTouchListener())
         }
         fxView = ComposeView(this).apply {
@@ -562,7 +567,7 @@ class PetOverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeL
         // En modo fantasma los toques atraviesan también las cartas.
         lettersParams.flags = if (prefs.ghostMode) BASE_FLAGS or LayoutParams.FLAG_NOT_TOUCHABLE else BASE_FLAGS
         lettersParams.alpha = petParams.alpha
-        v.visibility = if (state.letters.isEmpty() || hiddenNow) View.INVISIBLE else View.VISIBLE
+        v.visibility = if (state.letters.isEmpty() || hiddenNow || state.peeking) View.INVISIBLE else View.VISIBLE
         wm.updateViewLayout(v, lettersParams)
     }
 
@@ -614,8 +619,10 @@ class PetOverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeL
 
     private fun savePosition() {
         val (sw, sh) = screenSize()
-        prefs.petX = petParams.x
-        prefs.petY = petParams.y
+        // Escondida en el borde: se guarda dónde estaba antes, que es adonde vuelve.
+        val (x, y) = peekBack?.takeIf { state.peeking } ?: (petParams.x to petParams.y)
+        prefs.petX = x
+        prefs.petY = y
         prefs.petScreenW = sw
         prefs.petScreenH = sh
     }
@@ -698,23 +705,111 @@ class PetOverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeL
             return
         }
         if (kotlin.math.abs(dx) > kotlin.math.abs(dy)) {
-            if (dx < 0) showUpcoming() else toggleMute()
+            // Al borde después de que vuelva a su lugar (se inclinó con el tirón): así recuerda dónde estaba.
+            if (dx < 0) showUpcoming() else main.postDelayed(::hideAtEdge, SETTLE_MS + 40)
         } else if (dy > 0) {
             // Después de que vuelva a su lugar (se inclinó con el tirón): la cartita se ubica midiéndola.
             main.postDelayed(::showQuickNote, SETTLE_MS + 40)
         } else {
-            pausePet()
+            // Pedido de Ariel, 12/12: arriba silencia (antes pausaba 1 hora; la pausa sigue en la notificación).
+            toggleMute()
         }
     }
 
-    /** Tirón a la derecha: avisos de la app sin sonido ni voz, hasta otro tirón a la derecha. */
+    /** Tirón hacia arriba: avisos de la app sin sonido ni voz, hasta otro tirón hacia arriba. */
     private fun toggleMute() {
         prefs.muted = !prefs.muted
         toast(getString(if (prefs.muted) R.string.muted_on else R.string.muted_off))
         updateNotification()
     }
 
-    /** "Pausar 1 hora" (notificación o tirón hacia arriba): se esconde y vuelve sola. */
+    // ---------------------------------------------------------------- escondida en el borde (Pro)
+
+    /** Dónde estaba antes de esconderse: adonde vuelve. */
+    private var peekBack: Pair<Int, Int>? = null
+    private var peekMove: android.animation.ValueAnimator? = null
+    private val peekEnd = Runnable { unpeek() }
+    /** Después de un aviso, si todavía le quedan minutos escondida y no hay nada más, vuelve al borde. */
+    private val peekAgain = Runnable {
+        if (peekActive() && current == null && queue.isEmpty() && quickView == null && !touching &&
+            state.phase is FxPhase.None
+        ) peekIn()
+    }
+
+    private fun peekActive() = prefs.isPro && prefs.peekUntil > System.currentTimeMillis()
+
+    /**
+     * Tirón a la derecha (pedido de Ariel, 12/12; Pro): se esconde en el borde derecho, asomando la
+     * cabeza, por [PEEK_MS]. Si llega un aviso sale a darlo y después vuelve al borde. Tocarla la trae.
+     */
+    private fun hideAtEdge() {
+        if (!prefs.isPro) {
+            toast(getString(R.string.peek_pro))
+            return
+        }
+        prefs.peekUntil = System.currentTimeMillis() + PEEK_MS
+        toast(getString(R.string.peek_on))
+        peekIn()
+    }
+
+    /** Va al borde y se asoma (si todavía le toca estar escondida). */
+    private fun peekIn() {
+        if (state.peeking || petView == null || hiddenNow || !peekActive()) return
+        main.removeCallbacks(peekEnd)
+        main.postDelayed(peekEnd, (prefs.peekUntil - System.currentTimeMillis()).coerceAtLeast(0L))
+        peekBack = petParams.x to petParams.y
+        state.sleeping = false
+        state.peeking = true
+        layoutLetters()
+        moveTo(maxPetX(screenSize().first), petParams.y)
+    }
+
+    /** Escondida al girar la pantalla: vuelve a pegarse al borde (sin animación). */
+    private fun toEdge() {
+        peekBack = petParams.x to petParams.y
+        petParams.x = maxPetX(screenSize().first)
+    }
+
+    /** Sale del borde y vuelve a su lugar (para dar un aviso o porque terminó). */
+    private fun peekOut() {
+        if (!state.peeking) return
+        state.peeking = false
+        val back = peekBack
+        peekBack = null
+        layoutLetters()
+        if (back != null) moveTo(back.first, back.second)
+    }
+
+    /** Deja de estar escondida: la tocaron o pasaron los minutos. */
+    private fun unpeek() {
+        prefs.peekUntil = 0L
+        main.removeCallbacks(peekEnd)
+        main.removeCallbacks(peekAgain)
+        lastActivity = System.currentTimeMillis()
+        peekOut()
+    }
+
+    /** La lleva suave a ([x], [y]). */
+    private fun moveTo(x: Int, y: Int) {
+        peekMove?.cancel()
+        val fromX = petParams.x
+        val fromY = petParams.y
+        peekMove = android.animation.ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = PEEK_MOVE_MS
+            interpolator = android.view.animation.DecelerateInterpolator()
+            addUpdateListener {
+                val t = it.animatedValue as Float
+                petParams.x = (fromX + (x - fromX) * t).roundToInt()
+                petParams.y = (fromY + (y - fromY) * t).roundToInt()
+                val v = petView?.takeIf { v -> v.isAttachedToWindow } ?: return@addUpdateListener
+                runCatching { wm.updateViewLayout(v, petParams) }
+                layoutFx()
+            }
+            start()
+        }
+    }
+
+    /** "Pausar 1 hora" (notificación): se esconde y vuelve sola. */
     private fun pausePet() {
         val until = System.currentTimeMillis() + PAUSE_MS
         prefs.petPausedUntil = until
@@ -901,6 +996,8 @@ class PetOverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeL
         fullscreen = false
         inCall = false
         updateHidden()
+        // Escondida en el borde: abrir la app también la trae (como con la pausa).
+        if (state.peeking || prefs.peekUntil > 0L) unpeek()
         ensureVisible()
         if (!petOnScreen() || (quickView == null && cardView == null && current == null && state.phase is FxPhase.None && !touching)) rebuildWindows()
         main.removeCallbacks(recheck)
@@ -933,6 +1030,7 @@ class PetOverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeL
         quickClosing.value = false
         touching = false
         addWindows()
+        if (state.peeking) toEdge()
         petView?.visibility = if (hiddenNow) View.INVISIBLE else View.VISIBLE
         main.postDelayed({
             oldViews.forEach { runCatching { wm.removeView(it) } }
@@ -1125,6 +1223,16 @@ class PetOverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeL
 
         /** Empieza el arrastre: la mascota acompaña al dedo y alcanza la distancia que le falta en [CATCH_UP_MS]. */
         private fun startDrag(dx: Float, dy: Float) {
+            // Escondida: arrastrarla la saca del borde y queda donde la suelten.
+            if (state.peeking) {
+                prefs.peekUntil = 0L
+                main.removeCallbacks(peekEnd)
+                main.removeCallbacks(peekAgain)
+                peekMove?.cancel()
+                peekBack = null
+                state.peeking = false
+                layoutLetters()
+            }
             dragging = true
             lastDx = dx
             lastDy = dy
@@ -1250,7 +1358,8 @@ class PetOverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeL
                     } else if (!longFired) {
                         // Dormida, el primer toque solo la despierta.
                         // Con un aviso o el panel en pantalla, tocar la mascota los cierra.
-                        if (closeCurrent()) Unit
+                        if (state.peeking) unpeek()
+                        else if (closeCurrent()) Unit
                         else if (state.sleeping) wake() else registerTap()
                     }
                     touching = false
@@ -1343,7 +1452,7 @@ class PetOverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeL
     private var lastLife: Trick? = null
 
     private fun canLive(): Boolean =
-        petView?.visibility == View.VISIBLE && !hiddenNow && !state.sleeping && !touching &&
+        petView?.visibility == View.VISIBLE && !hiddenNow && !state.sleeping && !touching && !state.peeking &&
             current == null && queue.isEmpty() && state.phase is FxPhase.None && state.card == null &&
             quickView == null && canShowAlert(this)
 
@@ -1567,7 +1676,7 @@ class PetOverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeL
 
     /** Baile suelto de vez en cuando (máximo 2 por día), nunca con un aviso abierto. */
     private fun maybeRandomDance() {
-        if (!Bond.knows(this, Bond.Reward.DANCE) || state.sleeping || current != null || queue.isNotEmpty()) return
+        if (!Bond.knows(this, Bond.Reward.DANCE) || state.sleeping || state.peeking || current != null || queue.isNotEmpty()) return
         if (state.phase !is FxPhase.None || state.card != null || !canShowAlert(this) || inDnd()) return
         if (Bond.dancesToday(this) >= 2 || Random.nextInt(RANDOM_DANCE_ODDS) != 0) return
         Bond.markDance(this)
@@ -1730,7 +1839,12 @@ class PetOverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeL
         current = alert
         shownKeys += alert.key
         showJob = scope.launch {
-            // 0) Si estaba dormida, primero se despierta y se para
+            // 0) Si estaba escondida en el borde, sale (y vuelve a esconderse al terminar).
+            if (state.peeking) {
+                peekOut()
+                delay(PEEK_MOVE_MS + 120)
+            }
+            // Si estaba dormida, primero se despierta y se para
             if (state.sleeping) {
                 state.sleeping = false
                 delay(WAKE_MS)
@@ -1847,7 +1961,7 @@ class PetOverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeL
      * toque la despiertan y al ratito ([DND_GRACE_MS]) se vuelve a dormir.
      */
     private fun evaluateSleep() {
-        if (current != null || queue.isNotEmpty()) return
+        if (current != null || queue.isNotEmpty() || state.peeking) return
         val now = System.currentTimeMillis()
         val idle = now - lastActivity
         val sleepy = if (inDnd(now)) idle >= DND_GRACE_MS else idle >= IDLE_SLEEP_MS
@@ -1892,6 +2006,7 @@ class PetOverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeL
             delay(700)
             if (current == null) showNext()
             if (current == null) scheduleCelebrate()
+            if (current == null) main.postDelayed(peekAgain, PEEK_AGAIN_MS)
         }
         job?.cancel()
     }
@@ -2231,6 +2346,10 @@ class PetOverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeL
         /** Lo que tarda la mascota en alcanzar al dedo al empezar un arrastre. */
         private const val CATCH_UP_MS = 140L
         private const val SETTLE_MS = 220L
+        /** Escondida en el borde: cuánto dura, cuánto tarda en ir o volver y cuánto espera después de un aviso. */
+        private const val PEEK_MS = 20 * 60_000L
+        private const val PEEK_MOVE_MS = 320L
+        private const val PEEK_AGAIN_MS = 1_500L
         private const val UPCOMING_MS = 12_000L
         /** Vínculo: espera antes de festejar (para que primero se vea el "+1"), duración de las tarjetas. */
         private const val CELEBRATE_DELAY_MS = 1_800L

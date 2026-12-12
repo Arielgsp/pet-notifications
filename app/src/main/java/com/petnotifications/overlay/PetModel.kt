@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.drawscope.withTransform
 import com.petnotifications.PetType
 import com.petnotifications.PetView
 import kotlin.math.PI
@@ -396,6 +397,86 @@ object PetModel {
         ds.scale(k, k, pivot = Offset.Zero) {
             scale(f, f, pivot = Offset(128f, FLOOR_Y)) {
                 translate(left = 28f, block = block)
+            }
+        }
+    }
+
+    // ---------------------------------------------------------------- escondida en el borde (Pro)
+
+    /** Lienzo de la pose de asomarse: 150×200, con el borde de la pantalla a la derecha. */
+    const val PEEK_W = 150f
+    const val PEEK_H = 200f
+    /** Cuánto mira hacia adentro de la pantalla y cuánto se inclina la cabeza (prototipo docs/prototipos/asomarse.html). */
+    private const val PEEK_LOOK = -28.0
+    private const val PEEK_TILT = -12f
+    /** Centro de la cabeza en el lienzo de asomarse (radio de la cabeza ≈ 68: queda escondido un tercio). */
+    private const val PEEK_CX = PEEK_W - 42f
+    private const val PEEK_CY = 100f
+
+    /**
+     * Asomada desde el borde derecho de la pantalla (pedido de Ariel, 12/12): la cabeza un poco inclinada,
+     * mirando hacia adentro, y las dos manitos agarradas del borde; el cuerpo queda escondido. Se dibuja
+     * en un lienzo de [PEEK_W]×[PEEK_H] de [unit] px por unidad, con la esquina de arriba a la izquierda
+     * en ([left], [top]). Las aves sin cabeza aparte (el pollito) se asoman enteras y más chicas.
+     */
+    fun drawPeek(
+        ds: DrawScope, pet: PetType, coat: Int, outfit: com.petnotifications.Outfit, face: Face,
+        left: Float, top: Float, unit: Float, lean: Float = 0f,
+    ) {
+        val k = ds.size.width / 256f
+        val f = fit[pet.name] ?: 1f
+        val sit = model(pet.name, SIT, coat, covered(pet.name, SIT, false, outfit))
+        val headOps = sit?.let { drawOps(it.parts, 0.0, face, emptyMap(), PEEK_LOOK, HEAD) }.orEmpty()
+        val whole = headOps.isEmpty()
+        val hx = 100f
+        val hy: Float
+        val size: Float
+        if (whole) {
+            val parts = PetModelData.parts(pet.name, STAND, lop = false) ?: return
+            val v = parts.filter { it.kind == ModelPart.VOL }.maxByOrNull { it.rx.at(0.0) } ?: return
+            hy = v.y.at(0.0).toFloat()
+            size = 0.62f
+        } else {
+            hy = 106f
+            size = 1f
+        }
+        // Lo que dibuja inFrame: (x, y) del modelo -> q. Se lleva el centro de la cabeza (en q) al lugar elegido.
+        val qx = k * (128f + f * (hx + 28f - 128f))
+        val qy = k * (FLOOR_Y + f * (hy - FLOOR_Y))
+        val s = unit * size / (k * f)
+        ds.withTransform({
+            translate(left + PEEK_CX * unit, top + PEEK_CY * unit)
+            rotate(PEEK_TILT + lean, Offset.Zero)
+            scale(s, s, Offset.Zero)
+            translate(-qx, -qy)
+        }) {
+            if (whole) {
+                draw(this, pet, PEEK_LOOK.toFloat(), face, coat = coat, outfit = outfit)
+                drawOutfitTurn(this, pet, PEEK_LOOK.toFloat(), outfit)
+            } else {
+                paint(this, headOps, pet.name)
+                drawOutfitHead(this, pet, PEEK_LOOK.toFloat(), outfit)
+            }
+        }
+        // Manitos agarradas del borde: arriba y abajo de la cabeza, con dos deditos.
+        val (fill, _) = pawColors(pet, coat)
+        val ink = col(INK)
+        val stroke = Stroke(width = 4f * unit, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        for ((dy, rot) in listOf(46f to 8f, -36f to -8f)) {
+            ds.withTransform({
+                translate(left + (PEEK_W - 9f) * unit, top + (PEEK_CY + dy) * unit)
+                rotate(rot, Offset.Zero)
+            }) {
+                val r = Rect(-11f * unit, -14f * unit, 11f * unit, 14f * unit)
+                drawOval(col(fill), r.topLeft, r.size)
+                drawOval(ink, r.topLeft, r.size, style = stroke)
+                for (ty in listOf(-4f, 5f)) {
+                    val toe = Path().apply {
+                        moveTo(-11f * unit, ty * unit)
+                        quadraticTo(-5f * unit, (ty + 1f) * unit, -2f * unit, ty * unit)
+                    }
+                    drawPath(toe, ink, style = Stroke(width = 3f * unit, cap = StrokeCap.Round))
+                }
             }
         }
     }
